@@ -117,7 +117,7 @@ class RepositoryFix < ApplicationService
   def publish(outcome, updated, base)
     content = PullRequestContent.new(
       repository: @repository, fixed: outcome.fixed_gems, companion: outcome.companion,
-      blocked: outcome.blocked, kept_current: outcome.kept
+      blocked: outcome.blocked + already_flagged, kept_current: outcome.kept
     )
     kind = @pull_request ? "pr_updated" : "pr_opened"
     branch = @pull_request&.branch || FixPullRequest.branch_name(repository: @repository)
@@ -164,6 +164,12 @@ class RepositoryFix < ApplicationService
 
   def flag(blocked)
     blocked.each { it.finding.flag!(it.reason) }
+  end
+
+  # Findings flagged by earlier runs. Resolving skips them and Fix::Analyze leaves them out,
+  # but they still need a person, so the PR keeps listing them with the reason they have.
+  def already_flagged
+    findings.needs_attention.includes(:advisory).map { Fix::Blocked.new(finding: it, reason: it.reason) }
   end
 
   def close_pull_request

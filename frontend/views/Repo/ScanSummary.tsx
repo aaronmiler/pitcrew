@@ -11,7 +11,7 @@ interface IScanSummary {
 
 // What the last scan checked, so "nothing outstanding" comes with its evidence.
 const ScanSummary = ({ scan, advisoryDb }: IScanSummary) => {
-  const syncStale = !advisoryDb.checkedAt || Date.now() - new Date(advisoryDb.checkedAt).getTime() > STALE_SYNC_MS
+  const syncStale = !!advisoryDb.checkedAt && Date.now() - new Date(advisoryDb.checkedAt).getTime() > STALE_SYNC_MS
   // A skipped scan moves only checkedAt; say so when it's meaningfully later than the audit.
   const skippedSince =
     scan.checkedAt &&
@@ -42,11 +42,15 @@ const ScanSummary = ({ scan, advisoryDb }: IScanSummary) => {
           ))}
         </p>
       )}
-      <p className={syncStale ? "text-flag-red" : "text-muted"}>
-        Advisory DB checked {timeAgo(advisoryDb.checkedAt)}
-        {advisoryDb.committedAt && ` · upstream last changed ${timeAgo(advisoryDb.committedAt)}`}
-        {syncStale && " · the sync may be stuck"}
-      </p>
+      {advisoryDb.checkedAt ? (
+        <p className={syncStale ? "text-flag-red" : "text-muted"}>
+          Advisory DB checked {timeAgo(advisoryDb.checkedAt)}
+          {advisoryDb.committedAt && ` · upstream last changed ${timeAgo(advisoryDb.committedAt)}`}
+          {syncStale && " · the sync may be stuck"}
+        </p>
+      ) : (
+        <p className="text-muted">Advisory DB sync not recorded yet (runs every 15 minutes).</p>
+      )}
     </div>
   )
 }

@@ -189,6 +189,7 @@ Notes:
 | `PITCREW_WORK_DIR` | `/work`, the shared volume above (default `tmp/work`, for development). Set in the example compose |
 | `GOOD_JOB_EXECUTION_MODE` | Optional. `async` runs jobs inside the web process (see Notes). Default: a separate `good_job start` container |
 | `RAILS_MAX_THREADS` | Optional, default 5. Sets Puma threads and the DB pool. In async mode, set it to 10 so jobs get connections too |
+| `PITCREW_BASE_URL` | Optional. Where people reach this Pitcrew (`https://pitcrew.example.com`). PR descriptions link back to the repo's page with it; unset, they don't link |
 | `ADVISORY_DB_PATH` | Optional. Where the ruby-advisory-db checkout lives (default `storage/ruby-advisory-db`, on the `storage` volume above) |
 
 ### GitHub App
