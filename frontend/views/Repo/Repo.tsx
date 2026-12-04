@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import Badge, { CiBadge } from "../../components/Badge"
 import { IncidentNote } from "../../components/ServiceStatus"
-import { errorMessage, pluralize, timeAgo } from "../../lib/format"
+import { errorMessage, timeAgo } from "../../lib/format"
 import { LIVE, useManualRefresh } from "../../lib/refresh"
 import { apiRepositories } from "../../lib/routes"
 import type { FindingStatus, RepositoryDetail } from "../../types"
@@ -123,7 +123,7 @@ const Repo = () => {
         <h2 className="subheading">
           Findings{" "}
           <span className="font-sans text-sm font-normal tracking-normal text-muted normal-case">
-            ({pluralize(repo.resolvedCount, "resolved")} hidden)
+            ({repo.resolvedCount.toLocaleString()} resolved hidden)
           </span>
         </h2>
         {repo.enabled && <ScanSummary scan={repo.lastScan} advisoryDb={repo.advisoryDb} />}

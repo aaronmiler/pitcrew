@@ -1,7 +1,7 @@
 # Title (from the Setting templates) and the fixed-format body for a Pitcrew PR.
 #   fixed:        [Fix::FixedGem]      gems whose advisories this PR clears
 #   companion:    [Lockfile::Change]   lockstep gems moved along, no advisories
-#   blocked:      [Fix::Blocked]       advisories needing a human
+#   blocked:      [Fix::Blocked]       advisories needing a human (this run's and earlier ones)
 #   kept_current: [Fix::KeptGem]       kept-current gems; a note when short of latest
 # A PR that fixes no advisory, only bumps kept-current gems, uses the tooling title template.
 class PullRequestContent
@@ -76,11 +76,17 @@ class PullRequestContent
     end
 
     lines << ""
-    lines << "<sub>Opened by Pitcrew. New advisories and releases update this PR; merge it to unblock `bundle audit`.</sub>"
+    lines << "<sub>#{footer}</sub>"
     lines.join("\n")
   end
 
   private
+
+  def footer
+    text = "Opened by Pitcrew. New advisories and releases update this PR."
+    base = ENV["PITCREW_BASE_URL"].presence
+    base ? "#{text} [Open in Pitcrew](#{base.chomp('/')}/repos/#{@repository.full_name})" : text
+  end
 
   def tooling?
     @fixed.empty?

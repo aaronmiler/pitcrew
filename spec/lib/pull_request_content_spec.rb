@@ -57,6 +57,20 @@ RSpec.describe PullRequestContent do
                             "The Gemfile requires rack-proxy ~> 0.8")
   end
 
+  describe "footer" do
+    it "links to the repo in Pitcrew when PITCREW_BASE_URL is set" do
+      with_env("PITCREW_BASE_URL" => "http://tars:3939/") do
+        expect(content.body).to end_with("update this PR. [Open in Pitcrew](http://tars:3939/repos/aaronmiler/app)</sub>")
+      end
+    end
+
+    it "has no link without it" do
+      with_env("PITCREW_BASE_URL" => nil) do
+        expect(content.body).to end_with("<sub>Opened by Pitcrew. New advisories and releases update this PR.</sub>")
+      end
+    end
+  end
+
   describe "kept-current gems" do
     let(:bumped) { kept("brakeman", "7.0.0", "8.1.1", "8.1.1") }
 

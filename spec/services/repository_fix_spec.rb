@@ -137,6 +137,16 @@ RSpec.describe RepositoryFix do
       end
     end
 
+    it "keeps listing findings flagged by an earlier run" do
+      session_finding.update!(status: "needs_attention", reason: "The Gemfile requires rack-session ~> 2.0; the fix needs >= 3.0.")
+
+      expect(fix).to include(result: "pr_opened", blocked: 0)
+      expect(client).to have_received(:create_pull_request) do |*, body|
+        expect(body).to include("### Needs a manual look")
+          .and include("**`rack-session`** 2.0.0: CVE-2025-46336. The Gemfile requires rack-session ~> 2.0")
+      end
+    end
+
     it "flags open findings when there's no resolver for the repo's Ruby" do
       repository.update!(runtimes: { "ruby" => "3.2.6" })
 

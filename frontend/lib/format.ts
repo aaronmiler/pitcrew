@@ -18,7 +18,8 @@ export const timeAgo = (iso: string | null | undefined): string => {
   return "just now"
 }
 
-export const pluralize = (count: number, word: string, plural = `${word}s`) => `${count} ${count === 1 ? word : plural}`
+export const pluralize = (count: number, word: string, plural = `${word}s`) =>
+  `${count.toLocaleString()} ${count === 1 ? word : plural}`
 
 // Validation messages from a failed API call ({ errors: [...] } or { error: "..." }).
 export const errorMessage = (error: unknown): string | null => {
