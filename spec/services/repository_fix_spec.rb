@@ -143,7 +143,8 @@ RSpec.describe RepositoryFix do
       expect(fix).to include(result: "pr_opened", blocked: 0)
       expect(client).to have_received(:create_pull_request) do |*, body|
         expect(body).to include("### Needs a manual look")
-          .and include("**`rack-session`** 2.0.0: CVE-2025-46336. The Gemfile requires rack-session ~> 2.0")
+          .and include("**`rack-session`** 2.0.0: [CVE-2025-46336](https://example.com/advisory). " \
+                       "The Gemfile requires rack-session ~> 2.0")
       end
     end
 
