@@ -64,6 +64,9 @@
   --color-flag-red-soft: #fbe5e3;
   --color-flag-yellow: #7a5a00;
   --color-flag-yellow-soft: #fdf1c7;
+  /* Yellow as a fill (status plates, bars): the same bright yellow in both themes, with
+     dark ink on top. flag-yellow is a text color and goes muddy as a fill. */
+  --color-flag-yellow-fill: #f3cf5a;
   --color-flag-green: #17703a;
   --color-flag-green-soft: #ddf3e4;
   --color-flag-blue: #1f4fae;

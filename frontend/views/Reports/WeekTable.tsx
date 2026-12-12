@@ -1,5 +1,6 @@
-import { duration, percent } from "../../lib/format"
+import { duration } from "../../lib/format"
 import type { ReportWeek } from "../../types"
+import AutoFixRate from "./AutoFixRate"
 
 const WeekTable = ({ trend, weeks }: { trend: ReportWeek[]; weeks: string[] }) => (
   <div className="space-y-3">
@@ -24,7 +25,9 @@ const WeekTable = ({ trend, weeks }: { trend: ReportWeek[]; weeks: string[] }) =
                 <td>{week.closed}</td>
                 <td>{week.autoFixed}</td>
                 <td>{week.needsAttention}</td>
-                <td>{percent(week.autoFixRate)}</td>
+                <td>
+                  <AutoFixRate autoFixed={week.autoFixed} needsAttention={week.needsAttention} />
+                </td>
                 <td className="font-mono">{duration(week.detectedToMerged)}</td>
               </tr>
             ))

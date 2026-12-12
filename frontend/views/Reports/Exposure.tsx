@@ -1,5 +1,6 @@
 import { duration } from "../../lib/format"
 import type { Report } from "../../types"
+import SectorStrip from "./SectorStrip"
 
 const Exposure = ({ report }: { report: Report }) => {
   const { exposure } = report
@@ -14,6 +15,7 @@ const Exposure = ({ report }: { report: Report }) => {
   return (
     <div className="space-y-3 lg:col-span-2">
       <h2 className="subheading">Exposure window</h2>
+      <SectorStrip report={report} />
       <div className="overflow-x-auto">
         <table className="table">
           <thead>
