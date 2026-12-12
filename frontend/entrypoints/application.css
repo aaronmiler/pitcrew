@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The sign-in page is server-rendered; scan its templates for classes too. */
+@source "../../app/views";
 
 /* Fonts are committed (latin subsets from Google Fonts, SIL Open Font License) so pages
    make no requests to outside hosts. */

@@ -1,7 +1,19 @@
-<main>
-  <h1>Pitcrew</h1>
-  <% if flash[:alert] %>
-    <p class="alert"><%= flash[:alert] %></p>
-  <% end %>
-  <%= button_to "Sign in with GitHub", "/auth/github", method: :post, data: { turbo: false } %>
-</main>
+<div class="w-full max-w-sm border border-hairline bg-surface">
+  <div class="livery flex px-4 py-3">
+    <span class="livery-brand">Pitcrew</span>
+  </div>
+  <div class="space-y-5 p-6">
+    <div class="space-y-2">
+      <h1 class="heading">Sign in</h1>
+      <p class="text-sm text-muted">
+        Pitcrew keeps Ruby dependencies free of known CVEs. It watches ruby-advisory-db and opens
+        one small lockfile PR per repo.
+      </p>
+    </div>
+    <% if flash[:alert] %>
+      <p class="border border-flag-red/40 bg-flag-red-soft px-3 py-2 text-sm text-flag-red"><%= flash[:alert] %></p>
+    <% end %>
+    <%= button_to "Sign in with GitHub", "/auth/github", method: :post, class: "btn-primary w-full py-2", data: { turbo: false } %>
+    <p class="text-xs text-muted">Access is by invite: ask someone already on Pitcrew to add your GitHub login.</p>
+  </div>
+</div>
