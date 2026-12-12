@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router"
 
 import Badge, { CiBadge } from "../../components/Badge"
 import { IncidentNote } from "../../components/ServiceStatus"
+import StatusPlate, { repoState } from "../../components/StatusPlate"
 import { errorMessage, timeAgo } from "../../lib/format"
 import { LIVE, useManualRefresh } from "../../lib/refresh"
 import { apiRepositories } from "../../lib/routes"
@@ -61,6 +62,14 @@ const Repo = () => {
   if (!repo) return <p className="text-sm text-muted">Repo not found.</p>
 
   const findings = [...repo.findings].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
+  const count = (status: FindingStatus) => findings.filter((finding) => finding.status === status).length
+  const plate = repoState({
+    enabled: repo.enabled,
+    lastError: repo.lastError,
+    open: count("open"),
+    inPr: count("in_pr"),
+    needsAttention: count("needs_attention"),
+  })
 
   return (
     <section className="space-y-6">
@@ -69,7 +78,10 @@ const Repo = () => {
           <Link to="/" className="text-sm text-muted hover:underline">
             ← Repos
           </Link>
-          <h1 className="heading mt-1">{repo.fullName.split("/").pop()}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="heading">{repo.fullName.split("/").pop()}</h1>
+            <StatusPlate {...plate} />
+          </div>
           <a href={repo.url} target="_blank" rel="noreferrer" className="text-sm text-muted hover:underline">
             <code>{repo.fullName}</code>
           </a>

@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <style>
-      body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; }
-      main { text-align: center; }
-      .alert { color: #b42318; }
-      button { font: inherit; padding: 0.5rem 1rem; cursor: pointer; }
-    </style>
+
+    <%= vite_client_tag %>
+    <%= vite_stylesheet_tag "application.css" %>
   </head>
 
   <body>
-    <%= yield %>
+    <main class="flex min-h-screen items-center justify-center px-4 py-12">
+      <%= yield %>
+    </main>
   </body>
 </html>

@@ -4,6 +4,7 @@ import { Link } from "react-router"
 
 import Badge, { CiBadge, EcosystemBadges, RubyBadge, rubyMinor } from "../../components/Badge"
 import JobFailures from "../../components/JobFailures"
+import StatusPlate, { repoState } from "../../components/StatusPlate"
 import { errorMessage, pluralize, timeAgo } from "../../lib/format"
 import { LIVE, useManualRefresh } from "../../lib/refresh"
 import { apiRepositories } from "../../lib/routes"
@@ -107,6 +108,7 @@ const Repos = () => {
         <table className="table">
           <thead>
             <tr>
+              <th>Status</th>
               <th>Repo</th>
               <th>Enabled</th>
               <th>Findings</th>
@@ -123,6 +125,11 @@ const Repos = () => {
                   repo.ecosystems && repo.supportedEcosystems.length === 0 && !repo.enabled ? "opacity-50" : undefined
                 }
               >
+                <td>
+                  <StatusPlate
+                    {...repoState({ ...repo.findingCounts, enabled: repo.enabled, lastError: repo.lastError })}
+                  />
+                </td>
                 <td>
                   <Link to={`/repos/${repo.fullName}`} className="font-medium hover:underline">
                     <code>{repo.fullName}</code>

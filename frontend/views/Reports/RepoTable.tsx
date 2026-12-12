@@ -2,6 +2,7 @@ import { Link } from "react-router"
 
 import { duration } from "../../lib/format"
 import type { Report } from "../../types"
+import AutoFixRate from "./AutoFixRate"
 
 const RepoTable = ({ report }: { report: Report }) => (
   <div className="space-y-3">
@@ -17,6 +18,7 @@ const RepoTable = ({ report }: { report: Report }) => (
               <th>Closed</th>
               <th>Auto-fixed</th>
               <th>Needed a person</th>
+              <th>Auto-fix rate</th>
               <th>Detected → merged</th>
               <th>Open now</th>
             </tr>
@@ -32,6 +34,9 @@ const RepoTable = ({ report }: { report: Report }) => (
                 <td>{repo.closed}</td>
                 <td>{repo.autoFixed}</td>
                 <td>{repo.needsAttention}</td>
+                <td>
+                  <AutoFixRate autoFixed={repo.autoFixed} needsAttention={repo.needsAttention} />
+                </td>
                 <td className="font-mono">{duration(repo.detectedToMerged)}</td>
                 <td>{repo.openNow}</td>
               </tr>

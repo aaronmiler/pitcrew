@@ -1,6 +1,6 @@
 import type { CiStatus, FindingStatus, Repository } from "../types"
 
-type Tone = "gray" | "green" | "red" | "amber" | "blue"
+export type Tone = "gray" | "green" | "red" | "amber" | "blue"
 
 // Racing-flag colors (see the theme in application.css).
 const TONES: Record<Tone, string> = {

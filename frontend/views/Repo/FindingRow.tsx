@@ -1,4 +1,5 @@
 import { FindingStatusBadge } from "../../components/Badge"
+import { timeAgo } from "../../lib/format"
 import type { Finding } from "../../types"
 
 interface IFindingRow {
@@ -29,6 +30,7 @@ const FindingRow = ({ finding }: IFindingRow) => (
         {finding.pullRequestNumber && <span className="text-muted">#{finding.pullRequestNumber}</span>}
       </div>
       {finding.reason && <div className="text-muted">{finding.reason}</div>}
+      <div className="text-xs text-muted">detected {timeAgo(finding.detectedAt)}</div>
     </td>
   </tr>
 )
