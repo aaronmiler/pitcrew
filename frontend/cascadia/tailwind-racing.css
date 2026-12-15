@@ -1,0 +1,85 @@
+/* ========================================
+   CASCADIA / RACING for Tailwind v4
+
+   Usage (in the app's main CSS, after @import "tailwindcss"):
+     @import "../path/to/cascadia.css";
+     @import "../path/to/racing.css";
+     @import "../path/to/tailwind/racing.css";
+
+   This maps Tailwind's theme onto the Racing CSS variables, so
+   utilities like bg-surface, text-muted, border-hairline, bg-action,
+   text-flag-red and font-display follow the theme and both modes.
+   Nothing here holds a color value: racing.css is the single source.
+   Set data-style="racing" (and data-theme) on <html> as usual.
+
+   Import cascadia.css and racing.css plainly, never into a layer:
+   some names here match Racing variables (--color-surface,
+   --font-display), and Tailwind writes its theme variables into
+   @layer theme. Unlayered Racing values win, so the mapping holds.
+   Remove the app's old @theme color tokens that this file replaces.
+   ======================================== */
+@theme inline {
+  --font-sans: var(--font-family);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --color-canvas: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-ink: var(--color-text);
+  --color-body: var(--color-text-secondary);
+  --color-muted: var(--color-text-muted);
+  --color-hairline: var(--color-border);
+  --color-hairline-strong: var(--color-border-strong);
+  --color-chrome: var(--color-chrome);
+
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-action-active: var(--color-action-active);
+  --color-on-action: var(--color-on-action);
+  --color-highlight: var(--color-highlight);
+  --color-focus: var(--color-focus);
+  --color-destructive: var(--color-destructive);
+  --color-destructive-fg: var(--color-destructive-fg);
+
+  --color-app-mark: var(--app-mark);
+  --color-app-block: var(--app-block);
+
+  --color-flag-red: var(--flag-red);
+  --color-flag-red-fill: var(--flag-red-fill);
+  --color-flag-red-line: var(--flag-red-line);
+  --color-flag-red-soft: var(--flag-red-soft);
+  --color-flag-yellow: var(--flag-yellow);
+  --color-flag-yellow-fill: var(--flag-yellow-fill);
+  --color-flag-yellow-line: var(--flag-yellow-line);
+  --color-flag-yellow-soft: var(--flag-yellow-soft);
+  --color-flag-green: var(--flag-green);
+  --color-flag-green-fill: var(--flag-green-fill);
+  --color-flag-green-line: var(--flag-green-line);
+  --color-flag-green-soft: var(--flag-green-soft);
+  --color-flag-blue: var(--flag-blue);
+  --color-flag-blue-fill: var(--flag-blue-fill);
+  --color-flag-blue-line: var(--flag-blue-line);
+  --color-flag-blue-soft: var(--flag-blue-soft);
+  --color-flag-purple: var(--flag-purple);
+  --color-flag-purple-fill: var(--flag-purple-fill);
+  --color-flag-purple-line: var(--flag-purple-line);
+  --color-flag-purple-soft: var(--flag-purple-soft);
+  --color-flag-gray: var(--flag-gray);
+  --color-flag-gray-fill: var(--flag-gray-fill);
+  --color-flag-gray-line: var(--flag-gray-line);
+  --color-flag-gray-soft: var(--flag-gray-soft);
+
+  --color-chart-ink: var(--chart-ink);
+  --color-chart-muted: var(--chart-muted);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+}

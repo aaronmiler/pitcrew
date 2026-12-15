@@ -1,4 +1,4 @@
-import { FindingStatusBadge } from "../../components/Badge"
+import { FindingStatusBadge, FLAG, FINDING_TONE } from "../../components/Badge"
 import { timeAgo } from "../../lib/format"
 import type { Finding } from "../../types"
 
@@ -8,21 +8,21 @@ interface IFindingRow {
 
 const FindingRow = ({ finding }: IFindingRow) => (
   <tr>
-    <td className="whitespace-nowrap">
-      <code>{finding.advisory.packageName}</code>
+    <td className={`edge ${FLAG[FINDING_TONE[finding.status]]} whitespace-nowrap`}>
+      <span className="mono">{finding.advisory.packageName}</span>
     </td>
     <td>
       {finding.advisory.url ? (
         <a href={finding.advisory.url} target="_blank" rel="noreferrer" className="hover:underline">
-          <code>{finding.advisory.identifier}</code>
+          <span className="mono">{finding.advisory.identifier}</span>
         </a>
       ) : (
-        <code>{finding.advisory.identifier}</code>
+        <span className="mono">{finding.advisory.identifier}</span>
       )}
       {finding.advisory.title && <div className="text-muted">{finding.advisory.title}</div>}
     </td>
     <td>
-      <code>{finding.lockedVersion}</code>
+      <span className="mono">{finding.lockedVersion}</span>
     </td>
     <td className="space-y-1">
       <div className="space-x-1">

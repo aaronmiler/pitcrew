@@ -19,7 +19,7 @@ const SplitBar = ({ left, right, legend = false }: ISplitBar) => {
 
   return (
     <div className="space-y-1" title={`${left.label}: ${left.value} · ${right.label}: ${right.value}`}>
-      <div className="flex h-2 gap-px bg-surface-soft">
+      <div className="flex h-2 gap-px bg-surface-alt">
         {left.value > 0 && <div className={left.className} style={{ flexGrow: left.value }} />}
         {right.value > 0 && <div className={right.className} style={{ flexGrow: right.value }} />}
       </div>

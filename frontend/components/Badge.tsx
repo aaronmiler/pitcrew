@@ -2,13 +2,20 @@ import type { CiStatus, FindingStatus, Repository } from "../types"
 
 export type Tone = "gray" | "green" | "red" | "amber" | "blue"
 
-// Racing-flag colors (see the theme in application.css).
-const TONES: Record<Tone, string> = {
-  gray: "bg-flag-gray-soft text-flag-gray",
-  green: "bg-flag-green-soft text-flag-green",
-  red: "bg-flag-red-soft text-flag-red",
-  amber: "bg-flag-yellow-soft text-flag-yellow",
-  blue: "bg-flag-blue-soft text-flag-blue",
+// Racing flags (see racing.css). The plate takes its color from the flag class.
+export const FLAG: Record<Tone, string> = {
+  gray: "flag-gray",
+  green: "flag-green",
+  red: "flag-red",
+  amber: "flag-yellow",
+  blue: "flag-blue",
+}
+
+export const FINDING_TONE: Record<FindingStatus, Tone> = {
+  open: "red",
+  in_pr: "blue",
+  needs_attention: "amber",
+  resolved: "green",
 }
 
 const FINDING: Record<FindingStatus, [string, Tone]> = {
@@ -30,11 +37,7 @@ interface IBadge {
 }
 
 const Badge = ({ tone = "gray", children }: IBadge) => (
-  <span
-    className={`inline-block px-1.5 py-0.5 text-[10px] leading-4 font-bold tracking-[0.08em] whitespace-nowrap uppercase ${TONES[tone]}`}
-  >
-    {children}
-  </span>
+  <span className={`badge whitespace-nowrap ${FLAG[tone]}`}>{children}</span>
 )
 
 export const FindingStatusBadge = ({ status }: { status: FindingStatus }) => {
@@ -50,16 +53,14 @@ export const CiBadge = ({ status }: { status: CiStatus }) => {
 
 const ECOSYSTEMS: Record<string, string> = { bundler: "Bundler", npm: "npm", yarn: "Yarn", pnpm: "pnpm" }
 
-// A repo's ecosystems; ones Pitcrew can't fix yet are gray. Nothing until a sync has checked.
+// A repo's ecosystems: a tag, not a status, so always neutral. Nothing until a sync has checked.
 export const EcosystemBadges = ({ repo }: { repo: Pick<Repository, "ecosystems" | "supportedEcosystems"> }) => {
   if (!repo.ecosystems) return null
   if (repo.ecosystems.length === 0) return <Badge>no lockfile</Badge>
   return (
     <>
       {repo.ecosystems.map((ecosystem) => (
-        <Badge key={ecosystem} tone={repo.supportedEcosystems.includes(ecosystem) ? "green" : "gray"}>
-          {ECOSYSTEMS[ecosystem] ?? ecosystem}
-        </Badge>
+        <Badge key={ecosystem}>{ECOSYSTEMS[ecosystem] ?? ecosystem}</Badge>
       ))}
     </>
   )
@@ -75,15 +76,19 @@ export const rubyMinor = (repo: Pick<Repository, "runtimes" | "rubyMinor">) =>
     .slice(0, 2)
     .join(".") ?? repo.rubyMinor
 
-// The repo's Ruby (or the minor set for it, when it declares none); amber when no resolver
-// is configured for its minor (fixes get flagged).
+// The Ruby minor a repo needs a resolver for, when none is configured; else null.
+export const missingResolver = (repo: RubyRepo) =>
+  repo.resolverConfigured === false ? (rubyMinor(repo) ?? "unknown") : null
+
+// The repo's Ruby (or the minor set for it, when it declares none); a tag, always neutral. With no resolver
+// for its minor the tooltip says fixes get flagged (the repo's state plate carries the signal).
 export const RubyBadge = ({ repo }: { repo: RubyRepo }) => {
   const label = repo.runtimes.ruby ?? (repo.rubyMinor && `${repo.rubyMinor} (set)`)
   if (!label) return null
   if (repo.resolverConfigured === false) {
     return (
       <span title={`No Ruby ${rubyMinor(repo)} resolver: fixes will be flagged until you add one.`}>
-        <Badge tone="amber">Ruby {label}</Badge>
+        <Badge>Ruby {label}</Badge>
       </span>
     )
   }

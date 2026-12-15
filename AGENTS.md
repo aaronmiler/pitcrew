@@ -60,6 +60,12 @@ rules there, not here.
   fixture lockfiles in `spec/fixtures/lockfiles/`.
 - Add an SPA catch-all route in `config/routes.rb` when client-side routes arrive (example comment there).
 
+## Design
+Design: Cascadia / Racing, intensity 4. Rules in the design system's RACING.md.
+Identity (Pitcrew green) appears only in the header, tab bar and map.
+Signature component: Timing tower. Voice: Terse, callsign style. Numbers first.
+Status uses flags only. One ink primary per view. Check both themes.
+
 ## Out of scope until asked
 - LLM upgrade advice.
 - JS/npm work beyond the phases listed in `PLAN.md`.

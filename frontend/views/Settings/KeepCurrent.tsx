@@ -31,15 +31,15 @@ const KeepCurrent = ({ settings }: { settings: ISettings | undefined }) => {
 
   return (
     <form onSubmit={handleSave} className="card space-y-3">
-      <h2 className="subheading">Keep current</h2>
+      <h2 className="card-title">Keep current</h2>
       <p className="text-sm text-muted">
         Gems kept at their latest release, e.g. <code>brakeman</code> (its <code>--ensure-latest</code> fails CI the day
         a release ships). Bumps ride along in each repo&apos;s Pitcrew PR. Comma-separated.
       </p>
-      <input className="input w-full font-mono" value={gems} onChange={(e) => setGems(e.target.value)} />
+      <input className="form-input w-full font-mono" value={gems} onChange={(e) => setGems(e.target.value)} />
       {notice && <p className="text-sm text-muted">{notice}</p>}
       {save.error && <p className="text-sm text-flag-red">{errorMessage(save.error)}</p>}
-      <button type="submit" className="btn-primary" disabled={save.isPending}>
+      <button type="submit" className="btn btn--secondary" disabled={save.isPending}>
         Save
       </button>
     </form>

@@ -52,7 +52,7 @@ const Credentials = () => {
 
   return (
     <div className="card space-y-3">
-      <h2 className="subheading">Private gem sources</h2>
+      <h2 className="card-title">Private gem sources</h2>
       <p className="text-sm text-muted">
         Credentials for private gem servers, e.g. <code>rubygems.pkg.github.com</code> (a PAT with read:packages) or{" "}
         <code>gems.contribsys.com</code> (<code>user:pass</code>). Stored encrypted and never shown again.
@@ -60,74 +60,80 @@ const Credentials = () => {
       {error && <p className="text-sm text-flag-red">{error}</p>}
 
       {credentials.length > 0 && (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Host</th>
-              <th>Bundler env</th>
-              <th>Updated</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {credentials.map((credential) => (
-              <tr key={credential.id}>
-                <td>{credential.host}</td>
-                <td>
-                  <code className="text-xs">{credential.envKey}</code>
-                </td>
-                <td className="text-muted">{timeAgo(credential.updatedAt)}</td>
-                <td className="text-right">
-                  {replacing === credential.id ? (
-                    <form onSubmit={(e) => handleReplace(e, credential.id)} className="flex justify-end gap-2">
-                      <input
-                        type="password"
-                        className="input"
-                        placeholder="New secret"
-                        value={replacement}
-                        onChange={(e) => setReplacement(e.target.value)}
-                        autoComplete="off"
-                      />
-                      <button type="submit" className="btn-primary" disabled={replace.isPending}>
-                        Save
-                      </button>
-                      <button type="button" className="btn" onClick={() => setReplacing(null)}>
-                        Cancel
-                      </button>
-                    </form>
-                  ) : (
-                    <span className="space-x-2">
-                      <button type="button" className="btn" onClick={() => setReplacing(credential.id)}>
-                        Replace secret
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        onClick={() => remove.mutate(credential.id)}
-                        disabled={remove.isPending}
-                      >
-                        Delete
-                      </button>
-                    </span>
-                  )}
-                </td>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Host</th>
+                <th>Bundler env</th>
+                <th>Updated</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {credentials.map((credential) => (
+                <tr key={credential.id}>
+                  <td>{credential.host}</td>
+                  <td>
+                    <code className="mono text-xs">{credential.envKey}</code>
+                  </td>
+                  <td className="text-muted">{timeAgo(credential.updatedAt)}</td>
+                  <td className="text-right">
+                    {replacing === credential.id ? (
+                      <form onSubmit={(e) => handleReplace(e, credential.id)} className="flex justify-end gap-2">
+                        <input
+                          type="password"
+                          className="form-input"
+                          placeholder="New secret"
+                          value={replacement}
+                          onChange={(e) => setReplacement(e.target.value)}
+                          autoComplete="off"
+                        />
+                        <button type="submit" className="btn btn--secondary" disabled={replace.isPending}>
+                          Save
+                        </button>
+                        <button type="button" className="btn btn--secondary" onClick={() => setReplacing(null)}>
+                          Cancel
+                        </button>
+                      </form>
+                    ) : (
+                      <span className="space-x-2">
+                        <button
+                          type="button"
+                          className="btn btn--secondary"
+                          onClick={() => setReplacing(credential.id)}
+                        >
+                          Replace secret
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn--secondary btn--destructive btn--compact"
+                          onClick={() => remove.mutate(credential.id)}
+                          disabled={remove.isPending}
+                        >
+                          Delete
+                        </button>
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <form onSubmit={handleCreate} className="flex flex-wrap gap-2">
-        <input className="input w-64" placeholder="Host" value={host} onChange={(e) => setHost(e.target.value)} />
+        <input className="form-input w-64" placeholder="Host" value={host} onChange={(e) => setHost(e.target.value)} />
         <input
           type="password"
-          className="input w-64"
+          className="form-input w-64"
           placeholder="Secret"
           value={secret}
           onChange={(e) => setSecret(e.target.value)}
           autoComplete="off"
         />
-        <button type="submit" className="btn-primary" disabled={create.isPending || !host || !secret}>
+        <button type="submit" className="btn btn--secondary" disabled={create.isPending || !host || !secret}>
           Add
         </button>
       </form>

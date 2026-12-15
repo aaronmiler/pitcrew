@@ -60,10 +60,10 @@ const PrTitles = ({ settings }: { settings: ISettings | undefined }) => {
 
   return (
     <form onSubmit={handleSave} className="card space-y-3">
-      <h2 className="subheading">PR titles</h2>
+      <h2 className="card-title">PR titles</h2>
       <label className="block space-y-1">
         <span className="text-sm font-medium">Security (the PR fixes advisories)</span>
-        <input className="input w-full font-mono" value={template} onChange={(e) => setTemplate(e.target.value)} />
+        <input className="form-input w-full font-mono" value={template} onChange={(e) => setTemplate(e.target.value)} />
         <span className="block text-sm">
           <span className="text-muted">Preview: </span>
           {renderTitle(template, SAMPLE)}
@@ -72,7 +72,7 @@ const PrTitles = ({ settings }: { settings: ISettings | undefined }) => {
       <label className="block space-y-1">
         <span className="text-sm font-medium">Kept current only (no advisories)</span>
         <input
-          className="input w-full font-mono"
+          className="form-input w-full font-mono"
           value={toolingTemplate}
           onChange={(e) => setToolingTemplate(e.target.value)}
         />
@@ -91,7 +91,7 @@ const PrTitles = ({ settings }: { settings: ISettings | undefined }) => {
       </p>
       {notice && <p className="text-sm text-muted">{notice}</p>}
       {save.error && <p className="text-sm text-flag-red">{errorMessage(save.error)}</p>}
-      <button type="submit" className="btn-primary" disabled={save.isPending}>
+      <button type="submit" className="btn btn--secondary" disabled={save.isPending}>
         Save
       </button>
     </form>

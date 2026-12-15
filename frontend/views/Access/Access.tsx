@@ -57,76 +57,81 @@ const Access = () => {
 
   return (
     <section className="space-y-6">
-      <h1 className="heading">Access</h1>
+      <header className="page-head">
+        <span className="eyebrow">Crew</span>
+        <h1 className="page-heading">Access</h1>
+      </header>
       {notice && <p className="text-sm text-muted">{notice}</p>}
       {error && <p className="text-sm text-flag-red">{error}</p>}
 
       <div className="space-y-2">
-        <h2 className="subheading">People</h2>
-        <table className="table">
-          <thead>
-            <tr>
-              <th>GitHub login</th>
-              <th>Access</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user) => (
-              <tr key={user.id}>
-                <td>
-                  <code>@{user.githubLogin}</code>
-                  {user.name && <span className="ml-1 text-muted">{user.name}</span>}
-                </td>
-                <td className="space-x-1">
-                  <Badge tone={user.accessVia === "org" ? "blue" : "gray"}>
-                    {user.accessVia === "org" ? "via org" : "invited"}
-                  </Badge>
-                  {user.pending && <Badge tone="amber">hasn't signed in yet</Badge>}
-                </td>
-                <td className="text-right">
-                  {user.id !== me?.id && (
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      onClick={() => remove.mutate(user)}
-                      disabled={remove.isPending}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </td>
+        <h2 className="label">01 // People</h2>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>GitHub login</th>
+                <th>Access</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user.id}>
+                  <td>
+                    <span className="mono">@{user.githubLogin}</span>
+                    {user.name && <span className="ml-1 text-muted">{user.name}</span>}
+                  </td>
+                  <td className="space-x-1">
+                    <Badge tone={user.accessVia === "org" ? "blue" : "gray"}>
+                      {user.accessVia === "org" ? "via org" : "invited"}
+                    </Badge>
+                    {user.pending && <Badge tone="amber">hasn't signed in yet</Badge>}
+                  </td>
+                  <td className="text-right">
+                    {user.id !== me?.id && (
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--destructive btn--compact"
+                        onClick={() => remove.mutate(user)}
+                        disabled={remove.isPending}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <form onSubmit={handleInvite} className="flex gap-2">
           <input
-            className="input w-64"
+            className="form-input w-64"
             placeholder="GitHub login"
             value={login}
             onChange={(e) => setLogin(e.target.value)}
           />
-          <button type="submit" className="btn-primary" disabled={invite.isPending}>
+          <button type="submit" className="btn btn--secondary" disabled={invite.isPending}>
             Invite
           </button>
         </form>
       </div>
 
       <form onSubmit={handleSaveOrgs} className="card space-y-2">
-        <h2 className="subheading">Allowed orgs</h2>
+        <h2 className="label">02 // Allowed orgs</h2>
         <p className="text-sm text-muted">
           Members of these GitHub orgs can sign in. Membership is checked at every sign-in, and the GitHub App needs the
           org&rsquo;s &ldquo;Members: read&rdquo; permission.
         </p>
         <div className="flex gap-2">
           <input
-            className="input w-96"
+            className="form-input w-96"
             placeholder="acme, widgets"
             value={orgs}
             onChange={(e) => setOrgs(e.target.value)}
           />
-          <button type="submit" className="btn-primary" disabled={saveOrgs.isPending}>
+          <button type="submit" className="btn btn--secondary" disabled={saveOrgs.isPending}>
             Save
           </button>
         </div>

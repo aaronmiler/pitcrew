@@ -15,8 +15,8 @@ const AutoFixRate = ({ autoFixed, needsAttention }: IAutoFixRate) => {
       <span className="w-10 font-mono">{percent(outcomes === 0 ? null : autoFixed / outcomes)}</span>
       <div className="w-24">
         <SplitBar
-          left={{ value: autoFixed, label: "Auto-fixed", className: "bg-flag-green" }}
-          right={{ value: needsAttention, label: "Needed a person", className: "bg-flag-yellow-fill" }}
+          left={{ value: autoFixed, label: "Auto-fixed", className: "bg-flag-green-line" }}
+          right={{ value: needsAttention, label: "Needed a person", className: "bg-flag-yellow-line" }}
         />
       </div>
     </div>

@@ -6,10 +6,10 @@ const HeadStart = ({ report }: { report: Report }) => {
   const { headStart } = report
   return (
     <div className="space-y-3">
-      <h2 className="subheading">Head start on GitHub</h2>
+      <h2 className="label">02 // Head start on GitHub</h2>
       <div className="card space-y-2">
         <span className="label">Median lead</span>
-        <div className="font-display text-[32px] leading-none font-semibold text-ink">{duration(headStart.median)}</div>
+        <div className="stat-value">{duration(headStart.median)}</div>
         {headStart.count === 0 ? (
           <p className="text-sm text-muted">No new advisories with GitHub review dates in this period.</p>
         ) : (
@@ -20,8 +20,8 @@ const HeadStart = ({ report }: { report: Report }) => {
             </p>
             <SplitBar
               legend
-              left={{ value: headStart.ahead, label: "ruby-advisory-db first", className: "bg-livery-trim" }}
-              right={{ value: headStart.behind, label: "GitHub first", className: "bg-flag-gray" }}
+              left={{ value: headStart.ahead, label: "ruby-advisory-db first", className: "bg-chart-ink" }}
+              right={{ value: headStart.behind, label: "GitHub first", className: "bg-chart-muted" }}
             />
           </>
         )}

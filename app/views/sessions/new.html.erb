@@ -1,19 +1,22 @@
 <div class="w-full max-w-sm border border-hairline bg-surface">
-  <div class="livery flex px-4 py-3">
-    <span class="livery-brand">Pitcrew</span>
+  <div class="nav-bar" role="banner">
+    <span class="app-name">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" stroke-linecap="square" aria-hidden="true" class="app-glyph"><path d="M2.5 11V3h19v8"/><path d="M8.5 21V9h7v6h-7"/></svg>
+      Pitcrew
+    </span>
   </div>
   <div class="space-y-5 p-6">
     <div class="space-y-2">
-      <h1 class="heading">Sign in</h1>
+      <h1 class="page-heading">Sign in</h1>
       <p class="text-sm text-muted">
         Pitcrew keeps Ruby dependencies free of known CVEs. It watches ruby-advisory-db and opens
         one small lockfile PR per repo.
       </p>
     </div>
     <% if flash[:alert] %>
-      <p class="border border-flag-red/40 bg-flag-red-soft px-3 py-2 text-sm text-flag-red"><%= flash[:alert] %></p>
+      <div class="alert alert--negative" role="alert"><div><%= flash[:alert] %></div></div>
     <% end %>
-    <%= button_to "Sign in with GitHub", "/auth/github", method: :post, class: "btn-primary w-full py-2", data: { turbo: false } %>
+    <%= button_to "Sign in with GitHub", "/auth/github", method: :post, class: "btn btn--primary w-full", data: { turbo: false } %>
     <p class="text-xs text-muted">Access is by invite: ask someone already on Pitcrew to add your GitHub login.</p>
   </div>
 </div>

@@ -18,6 +18,15 @@ export const timeAgo = (iso: string | null | undefined): string => {
   return "just now"
 }
 
+// "4m", "2h", "3d": for readouts and mono columns. "never" with no time.
+export const shortAgo = (iso: string | null | undefined): string => {
+  if (!iso) return "never"
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
+  if (minutes < 60) return `${minutes}m`
+  if (minutes < 48 * 60) return `${Math.round(minutes / 60)}h`
+  return `${Math.round(minutes / 1440)}d`
+}
+
 export const pluralize = (count: number, word: string, plural = `${word}s`) =>
   `${count.toLocaleString()} ${count === 1 ? word : plural}`
 

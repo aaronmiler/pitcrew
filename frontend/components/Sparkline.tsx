@@ -10,7 +10,7 @@ interface ISparkline {
 
 const PAD = 4
 
-// A small trend line in the muted ink, the latest point in the accent. Nulls (nothing to
+// A small trend line in the muted ink, the latest point in ink. Nulls (nothing to
 // measure that week) break the line. Hovering shows the nearest week; the weekly table
 // below is the full view.
 const Sparkline = ({ values, labels, width = 132, height = 32 }: ISparkline) => {
@@ -56,30 +56,23 @@ const Sparkline = ({ values, labels, width = 132, height = 32 }: ISparkline) => 
         onPointerLeave={() => setHovered(null)}
       >
         {hovered !== null && (
-          <line
-            x1={x(hovered)}
-            x2={x(hovered)}
-            y1={0}
-            y2={height}
-            stroke="var(--color-hairline-strong)"
-            strokeWidth={1}
-          />
+          <line x1={x(hovered)} x2={x(hovered)} y1={0} y2={height} stroke="var(--chart-grid)" strokeWidth={1} />
         )}
         <path
           d={path}
           fill="none"
-          stroke="var(--color-muted)"
+          stroke="var(--chart-muted)"
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
         />
-        {lastValue !== null && <circle cx={x(last)} cy={y(lastValue)} r={4} fill="var(--color-accent)" />}
+        {lastValue !== null && <circle cx={x(last)} cy={y(lastValue)} r={4} fill="var(--chart-ink)" />}
         {hovered !== null && hoveredValue !== null && hovered !== last && (
           <circle
             cx={x(hovered)}
             cy={y(hoveredValue)}
             r={4}
-            fill="var(--color-ink)"
+            fill="var(--chart-ink)"
             stroke="var(--color-surface)"
             strokeWidth={2}
           />

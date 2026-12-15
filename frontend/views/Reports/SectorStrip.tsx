@@ -2,19 +2,19 @@ import { duration } from "../../lib/format"
 import type { Report } from "../../types"
 
 // The exposure window as a lap: three sectors sized by their medians, then the lap time.
-// An unmeasured sector has an empty bar. Gray is waiting on ruby-advisory-db, trim is
-// Pitcrew's work, blue is the PR in review.
+// An unmeasured sector has an empty bar. Muted is waiting on ruby-advisory-db, ink is
+// Pitcrew's work, chart-1 is the PR in review.
 const SectorStrip = ({ report }: { report: Report }) => {
   const { exposure } = report
   const sectors = [
-    { name: "S1", label: "Published → detected", median: exposure.publishedToDetected.median, color: "bg-flag-gray" },
-    { name: "S2", label: "Detected → PR opened", median: exposure.detectedToPr.median, color: "bg-livery-trim" },
-    { name: "S3", label: "PR opened → merged", median: exposure.prToMerged.median, color: "bg-flag-blue" },
+    { name: "S1", label: "Published → detected", median: exposure.publishedToDetected.median, color: "bg-chart-muted" },
+    { name: "S2", label: "Detected → PR opened", median: exposure.detectedToPr.median, color: "bg-chart-ink" },
+    { name: "S3", label: "PR opened → merged", median: exposure.prToMerged.median, color: "bg-chart-1" },
   ]
   const measured = sectors.reduce((sum, sector) => sum + Math.max(sector.median ?? 0, 0), 0)
 
   return (
-    <div className="card space-y-3">
+    <div className="card ticked space-y-3">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-1 gap-1">
           {sectors.map((sector) => (
@@ -32,9 +32,7 @@ const SectorStrip = ({ report }: { report: Report }) => {
           ))}
         </div>
         <div className="border-l border-hairline pl-6">
-          <div className="font-display text-[32px] leading-none font-semibold text-ink">
-            {duration(exposure.publishedToMerged.median)}
-          </div>
+          <div className="stat-value">{duration(exposure.publishedToMerged.median)}</div>
           <div className="label mt-1">Lap · published → merged</div>
         </div>
       </div>
