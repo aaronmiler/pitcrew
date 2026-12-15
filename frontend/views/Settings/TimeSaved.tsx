@@ -38,7 +38,7 @@ const TimeSaved = ({ settings }: { settings: ISettings | undefined }) => {
 
   return (
     <form onSubmit={handleSave} className="card space-y-3">
-      <h2 className="subheading">Time saved estimate</h2>
+      <h2 className="card-title">Time saved estimate</h2>
       <p className="text-sm text-muted">
         Minutes a person would spend on one fix by hand. Reports multiply each auto-fix by this range.
       </p>
@@ -46,7 +46,7 @@ const TimeSaved = ({ settings }: { settings: ISettings | undefined }) => {
         <input
           type="number"
           min={1}
-          className="input w-20"
+          className="form-input w-20"
           aria-label="Low estimate (minutes)"
           value={low}
           onChange={(e) => setLow(e.target.value)}
@@ -55,7 +55,7 @@ const TimeSaved = ({ settings }: { settings: ISettings | undefined }) => {
         <input
           type="number"
           min={1}
-          className="input w-20"
+          className="form-input w-20"
           aria-label="High estimate (minutes)"
           value={high}
           onChange={(e) => setHigh(e.target.value)}
@@ -64,7 +64,7 @@ const TimeSaved = ({ settings }: { settings: ISettings | undefined }) => {
       </div>
       {notice && <p className="text-sm text-muted">{notice}</p>}
       {save.error && <p className="text-sm text-flag-red">{errorMessage(save.error)}</p>}
-      <button type="submit" className="btn-primary" disabled={save.isPending}>
+      <button type="submit" className="btn btn--secondary" disabled={save.isPending}>
         Save
       </button>
     </form>

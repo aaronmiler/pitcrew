@@ -14,30 +14,32 @@ const Exposure = ({ report }: { report: Report }) => {
 
   return (
     <div className="space-y-3 lg:col-span-2">
-      <h2 className="subheading">Exposure window</h2>
+      <h2 className="label">01 // Exposure window</h2>
       <SectorStrip report={report} />
       <div className="overflow-x-auto">
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Stage</th>
-              <th>Median</th>
-              <th>Fixes measured</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stages.map(([label, stage, note]) => (
-              <tr key={label}>
-                <td>
-                  {label}
-                  {note && <div className="text-xs text-muted">{note}</div>}
-                </td>
-                <td className="font-mono">{duration(stage.median)}</td>
-                <td className="text-muted">{stage.count}</td>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Median</th>
+                <th>Fixes measured</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {stages.map(([label, stage, note]) => (
+                <tr key={label}>
+                  <td>
+                    {label}
+                    {note && <div className="text-xs text-muted">{note}</div>}
+                  </td>
+                  <td className="font-mono">{duration(stage.median)}</td>
+                  <td className="text-muted">{stage.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <p className="text-xs text-muted">Over findings merged in a Pitcrew PR during the period.</p>
     </div>

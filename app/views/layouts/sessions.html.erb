@@ -1,7 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html data-style="racing" data-theme="auto">
   <head>
     <title>Sign in · Pitcrew</title>
+    <meta name="theme-color" content="#08090b">
+    <script>
+      (function () {
+        var t = localStorage.getItem("cascadia-theme"); // "auto" | "dark" | "light"
+        document.documentElement.setAttribute("data-theme", t === "dark" || t === "light" ? t : "auto");
+      })();
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>

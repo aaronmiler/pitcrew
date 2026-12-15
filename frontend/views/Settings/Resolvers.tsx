@@ -46,8 +46,8 @@ const Resolvers = () => {
   return (
     <div className="card space-y-3">
       <div className="flex items-center gap-3">
-        <h2 className="subheading">Resolvers</h2>
-        <button type="button" className="btn ml-auto" onClick={refresh} disabled={refreshing}>
+        <h2 className="card-title">Resolvers</h2>
+        <button type="button" className="btn btn--secondary ml-auto" onClick={refresh} disabled={refreshing}>
           {refreshing ? "Checking…" : "Check again"}
         </button>
       </div>
@@ -62,60 +62,62 @@ const Resolvers = () => {
       ) : resolvers.length === 0 ? (
         <p className="text-sm text-muted">No resolvers configured and no Ruby repos yet.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Runtime</th>
-              <th>Status</th>
-              <th>Repos</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {resolvers.map((resolver) => {
-              const [label, tone] = RESOLVER_STATUS[resolver.status]
-              const enabled = resolver.repos.filter((repo) => repo.enabled).length
-              return (
-                <tr key={`${resolver.runtime}-${resolver.minor ?? "unknown"}`} className="align-top">
-                  <td className="font-medium">
-                    {RUNTIMES[resolver.runtime] ?? resolver.runtime} {resolver.minor ?? "?"}
-                  </td>
-                  <td>
-                    <Badge tone={tone}>{label}</Badge>
-                  </td>
-                  <td>
-                    {resolver.repos.length > 0 ? (
-                      <details>
-                        <summary className="cursor-pointer">
-                          {enabled} enabled, {resolver.repos.length} total
-                        </summary>
-                        <ul className="mt-1 space-y-0.5">
-                          {[...resolver.repos]
-                            .sort((a, b) => Number(b.enabled) - Number(a.enabled))
-                            .map((repo) => (
-                              <li key={repo.id}>
-                                <Link to={`/repos/${repo.fullName}`} className="hover:underline">
-                                  <code>{repo.fullName}</code>
-                                </Link>
-                                {repo.enabled && (
-                                  <span className="ml-1">
-                                    <Badge tone="blue">enabled</Badge>
-                                  </span>
-                                )}
-                              </li>
-                            ))}
-                        </ul>
-                      </details>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="text-sm text-muted">{resolverHint(resolver)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        <div className="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Runtime</th>
+                <th>Status</th>
+                <th>Repos</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {resolvers.map((resolver) => {
+                const [label, tone] = RESOLVER_STATUS[resolver.status]
+                const enabled = resolver.repos.filter((repo) => repo.enabled).length
+                return (
+                  <tr key={`${resolver.runtime}-${resolver.minor ?? "unknown"}`} className="align-top">
+                    <td className="font-medium">
+                      {RUNTIMES[resolver.runtime] ?? resolver.runtime} {resolver.minor ?? "?"}
+                    </td>
+                    <td>
+                      <Badge tone={tone}>{label}</Badge>
+                    </td>
+                    <td>
+                      {resolver.repos.length > 0 ? (
+                        <details>
+                          <summary className="cursor-pointer">
+                            {enabled} enabled, {resolver.repos.length} total
+                          </summary>
+                          <ul className="mt-1 space-y-0.5">
+                            {[...resolver.repos]
+                              .sort((a, b) => Number(b.enabled) - Number(a.enabled))
+                              .map((repo) => (
+                                <li key={repo.id}>
+                                  <Link to={`/repos/${repo.fullName}`} className="hover:underline">
+                                    <span className="mono">{repo.fullName}</span>
+                                  </Link>
+                                  {repo.enabled && (
+                                    <span className="ml-1">
+                                      <Badge tone="blue">enabled</Badge>
+                                    </span>
+                                  )}
+                                </li>
+                              ))}
+                          </ul>
+                        </details>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="text-sm text-muted">{resolverHint(resolver)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

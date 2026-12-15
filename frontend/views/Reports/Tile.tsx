@@ -1,3 +1,4 @@
+import { Triangle } from "../../components/Icon"
 import Sparkline from "../../components/Sparkline"
 
 interface IDelta {
@@ -17,7 +18,7 @@ export const Delta = ({ current, previous, upIsGood, format, period }: IDelta) =
   const good = diff > 0 === upIsGood
   return (
     <span className={`text-xs font-semibold ${good ? "text-flag-green" : "text-flag-red"}`}>
-      {diff > 0 ? "▲" : "▼"} {format(Math.abs(diff))} {vs}
+      <Triangle down={diff < 0} /> {format(Math.abs(diff))} {vs}
     </span>
   )
 }
@@ -31,9 +32,9 @@ interface ITile {
 }
 
 const Tile = ({ label, value, delta, values, labels }: ITile) => (
-  <div className="card flex flex-col gap-2">
-    <span className="label">{label}</span>
-    <span className="font-display text-[32px] leading-none font-semibold text-ink">{value}</span>
+  <div className="stat-card flex flex-col gap-2">
+    <span className="stat-label">{label}</span>
+    <span className="stat-value">{value}</span>
     <span className="min-h-4">{delta}</span>
     <Sparkline values={values} labels={labels} />
     <span className="text-[11px] text-muted">Last 12 weeks</span>

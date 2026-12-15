@@ -32,33 +32,30 @@ const Reports = () => {
 
   return (
     <section className="space-y-6">
+      <header className="page-head">
+        <span className="eyebrow">Results</span>
+        <h1 className="page-heading">Reports</h1>
+        <p className="mono text-sm text-muted">CVEs only. Kept-current bumps not counted.</p>
+      </header>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="heading">Reports</h1>
-        <span className="text-sm text-muted">CVEs only; kept-current bumps aren&apos;t counted</span>
         <div className="ml-auto flex flex-wrap gap-2">
-          <div className="flex" role="group" aria-label="Range">
+          <div className="segmented" role="group" aria-label="Range">
             {(Object.keys(RANGES) as ReportRange[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`${range === key ? "btn-primary" : "btn"} -ml-px first:ml-0`}
-                aria-pressed={range === key}
-                onClick={() => setRange(key)}
-              >
+              <button key={key} type="button" aria-pressed={range === key} onClick={() => setRange(key)}>
                 {RANGES[key]}
               </button>
             ))}
           </div>
-          <button type="button" className="btn" onClick={refresh} disabled={refreshing}>
+          <button type="button" className="btn btn--secondary" onClick={refresh} disabled={refreshing}>
             Refresh
           </button>
-          <button type="button" className="btn" onClick={handleCopy} disabled={!report}>
+          <button type="button" className="btn btn--secondary" onClick={handleCopy} disabled={!report}>
             {copied ? "Copied" : "Copy summary"}
           </button>
         </div>
       </div>
 
-      {isPending || !report ? <p className="text-sm text-muted">Loading…</p> : <ReportBody report={report} />}
+      {isPending || !report ? <p className="mono text-sm text-muted">Loading…</p> : <ReportBody report={report} />}
     </section>
   )
 }

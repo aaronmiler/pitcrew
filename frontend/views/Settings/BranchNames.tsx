@@ -31,11 +31,11 @@ const BranchNames = ({ settings }: { settings: ISettings | undefined }) => {
 
   return (
     <form onSubmit={handleSave} className="card space-y-3">
-      <h2 className="subheading">Branch names</h2>
+      <h2 className="card-title">Branch names</h2>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span>Separator</span>
         <select
-          className="input font-mono"
+          className="form-input font-mono"
           aria-label="Branch separator"
           value={separator}
           onChange={(e) => setSeparator(e.target.value)}
@@ -54,7 +54,7 @@ const BranchNames = ({ settings }: { settings: ISettings | undefined }) => {
       <p className="text-sm text-muted">A second PR for the same repo on the same day gets -2, -3 and so on.</p>
       {notice && <p className="text-sm text-muted">{notice}</p>}
       {save.error && <p className="text-sm text-flag-red">{errorMessage(save.error)}</p>}
-      <button type="submit" className="btn-primary" disabled={save.isPending}>
+      <button type="submit" className="btn btn--secondary" disabled={save.isPending}>
         Save
       </button>
     </form>

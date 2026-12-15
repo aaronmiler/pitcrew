@@ -32,23 +32,22 @@ const ServiceStatus = () => {
   const major = incidents.some((incident) => incident.status === "major_outage")
 
   return (
-    <div
-      role="status"
-      className={`border-b ${major ? "border-flag-red/40 bg-flag-red-soft text-flag-red" : "border-flag-yellow/40 bg-flag-yellow-soft text-flag-yellow"}`}
-    >
-      <ul className="mx-auto max-w-6xl space-y-0.5 px-4 py-2 text-sm">
-        {incidents.map((incident) => (
-          <li key={incident.id} className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-[11px] font-bold tracking-[0.12em] uppercase">GitHub {incident.component}</span>
-            <span>{STATUS_LABELS[incident.status]}</span>
-            {incident.incidentName && (
-              <a href={incident.incidentUrl ?? undefined} target="_blank" rel="noreferrer" className="underline">
-                {incident.incidentName}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
+    <div className="mx-auto max-w-6xl px-4 pt-4">
+      <div role="status" className={`alert ${major ? "alert--negative" : "alert--warning alert--hatch"}`}>
+        <ul className="space-y-0.5">
+          {incidents.map((incident) => (
+            <li key={incident.id} className="flex flex-wrap items-baseline gap-x-2">
+              <span className="alert-title">GitHub {incident.component}</span>
+              <span>{STATUS_LABELS[incident.status]}</span>
+              {incident.incidentName && (
+                <a href={incident.incidentUrl ?? undefined} target="_blank" rel="noreferrer" className="underline">
+                  {incident.incidentName}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

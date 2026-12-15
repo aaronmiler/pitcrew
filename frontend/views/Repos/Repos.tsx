@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { Link } from "react-router"
 
-import Badge, { CiBadge, EcosystemBadges, RubyBadge, rubyMinor } from "../../components/Badge"
+import Badge, { CiBadge, EcosystemBadges, FLAG, missingResolver, RubyBadge, rubyMinor } from "../../components/Badge"
 import JobFailures from "../../components/JobFailures"
 import StatusPlate, { repoState } from "../../components/StatusPlate"
 import { errorMessage, pluralize, timeAgo } from "../../lib/format"
@@ -11,6 +11,9 @@ import { apiRepositories } from "../../lib/routes"
 import type { RepositoryListItem } from "../../types"
 
 type Filter = "enabled" | "all"
+
+// repoState labels, worst first.
+const RANK = ["Fault", "Attention", "Exposed", "In PR", "No resolver", "Nominal", "Standby"]
 
 const Repos = () => {
   const [filter, setFilter] = useState<Filter>("enabled")
@@ -31,11 +34,26 @@ const Repos = () => {
     Promise.all([refetch(), queryClient.invalidateQueries({ queryKey: ["job_failures"] })])
   )
 
+  // Ranked worst first: the tower's order.
   const visible = useMemo(
     () =>
-      repositories.filter(
-        (repo) => (filter === "all" || repo.enabled) && repo.fullName.toLowerCase().includes(search.toLowerCase())
-      ),
+      repositories
+        .filter(
+          (repo) => (filter === "all" || repo.enabled) && repo.fullName.toLowerCase().includes(search.toLowerCase())
+        )
+        .map((repo) => ({
+          repo,
+          rank: RANK.indexOf(
+            repoState({
+              ...repo.findingCounts,
+              enabled: repo.enabled,
+              lastError: repo.lastError,
+              noResolver: missingResolver(repo),
+            }).label
+          ),
+        }))
+        .sort((a, b) => a.rank - b.rank || a.repo.fullName.localeCompare(b.repo.fullName))
+        .map(({ repo }) => repo),
     [repositories, filter, search]
   )
   const enabledCount = repositories.filter((repo) => repo.enabled).length
@@ -66,32 +84,33 @@ const Repos = () => {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="heading">Repos</h1>
-        <span className="text-sm text-muted">
-          {enabledCount} of {repositories.length} enabled
-        </span>
-        <div className="ml-auto flex gap-2">
-          <button type="button" className="btn" onClick={refresh} disabled={refreshing}>
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </button>
-          <button type="button" className="btn" onClick={() => sync.mutate()} disabled={sync.isPending}>
-            Sync repos from GitHub
-          </button>
-        </div>
-      </div>
+      <header className="page-head">
+        <span className="eyebrow">Timing tower</span>
+        <h1 className="page-heading">Repos</h1>
+        <p className="mono text-sm text-muted">
+          {enabledCount}/{repositories.length} enabled
+        </p>
+      </header>
 
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <select className="input" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
+      <div className="flex flex-wrap items-center gap-3">
+        <select className="form-input w-auto" value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
           <option value="enabled">Enabled</option>
           <option value="all">All repos</option>
         </select>
         <input
-          className="input w-64"
+          className="form-input w-64"
           placeholder="Filter by name"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <div className="ml-auto flex gap-2">
+          <button type="button" className="btn btn--secondary" onClick={refresh} disabled={refreshing}>
+            {refreshing ? "Refreshing…" : "Refresh"}
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={() => sync.mutate()} disabled={sync.isPending}>
+            Sync repos from GitHub
+          </button>
+        </div>
       </div>
 
       <JobFailures />
@@ -99,63 +118,73 @@ const Repos = () => {
       {error && <p className="text-sm text-flag-red">{error}</p>}
 
       {isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <p className="mono text-sm text-muted">Loading…</p>
       ) : visible.length === 0 ? (
-        <p className="text-sm text-muted">
-          {filter === "enabled" ? "No enabled repos yet. Switch to “All repos” to enable some." : "No repos match."}
+        <p className="mono text-sm text-muted">
+          {filter === "enabled" ? "0 enabled. Switch to All to add." : "0 match."}
         </p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Repo</th>
-              <th>Enabled</th>
-              <th>Findings</th>
-              <th>Open PR</th>
-              <th>Last checked</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((repo) => (
-              <tr
+        <ol className="border border-hairline bg-surface">
+          <li className="label flex gap-4 border-b border-hairline px-4 py-2" aria-hidden="true">
+            <span className="flex-1">Repo</span>
+            <span className="hidden w-24 sm:block">State</span>
+            <span className="hidden w-28 md:block">PR</span>
+            <span className="w-16 text-right">Gap</span>
+            <span className="hidden w-44 lg:block" />
+          </li>
+          {visible.map((repo) => {
+            const plate = repoState({
+              ...repo.findingCounts,
+              enabled: repo.enabled,
+              lastError: repo.lastError,
+              noResolver: missingResolver(repo),
+            })
+            const gap = repo.findingCounts.open + repo.findingCounts.inPr + repo.findingCounts.needsAttention
+            return (
+              <li
                 key={repo.id}
-                className={
-                  repo.ecosystems && repo.supportedEcosystems.length === 0 && !repo.enabled ? "opacity-50" : undefined
-                }
+                className={`edge ${FLAG[plate.tone]} flex items-center gap-4 border-b border-hairline px-4 py-3 last:border-b-0 ${
+                  repo.ecosystems && repo.supportedEcosystems.length === 0 && !repo.enabled ? "opacity-50" : ""
+                }`}
               >
-                <td>
-                  <StatusPlate
-                    {...repoState({ ...repo.findingCounts, enabled: repo.enabled, lastError: repo.lastError })}
-                  />
-                </td>
-                <td>
-                  <Link to={`/repos/${repo.fullName}`} className="font-medium hover:underline">
-                    <code>{repo.fullName}</code>
-                  </Link>
-                  <span className="ml-2 space-x-1">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <Link to={`/repos/${repo.fullName}`} className="font-medium hover:underline">
+                      <span className="mono">{repo.fullName}</span>
+                    </Link>
                     <EcosystemBadges repo={repo} />
                     <RubyBadge repo={repo} />
-                  </span>
-                </td>
-                <td>
-                  <input
-                    type="checkbox"
-                    aria-label={`Enable ${repo.fullName}`}
-                    checked={repo.enabled}
-                    disabled={toggle.isPending}
-                    onChange={() => toggle.mutate(repo)}
-                  />
-                </td>
-                <td className="space-x-1">
-                  {repo.findingCounts.open > 0 && <Badge tone="red">{repo.findingCounts.open} open</Badge>}
-                  {repo.findingCounts.inPr > 0 && <Badge tone="blue">{repo.findingCounts.inPr} in PR</Badge>}
-                  {repo.findingCounts.needsAttention > 0 && (
-                    <Badge tone="amber">{repo.findingCounts.needsAttention} need attention</Badge>
-                  )}
-                </td>
-                <td className="space-x-1">
+                  </div>
+                  <div className="mono flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                    {repo.enabled ? (
+                      <>
+                        <span>
+                          {timeAgo(repo.lastScan.checkedAt ?? repo.lastScannedAt)}
+                          {repo.lastScan.gemsChecked !== undefined &&
+                            ` · ${pluralize(repo.lastScan.gemsChecked, "gem")}`}
+                        </span>
+                        {repo.findingCounts.open > 0 && <span>{repo.findingCounts.open} open</span>}
+                        {repo.findingCounts.inPr > 0 && <span>{repo.findingCounts.inPr} in PR</span>}
+                        {repo.findingCounts.needsAttention > 0 && (
+                          <span>{repo.findingCounts.needsAttention} need attention</span>
+                        )}
+                      </>
+                    ) : (
+                      <span>—</span>
+                    )}
+                    {repo.lastError && (
+                      <span title={repo.lastError}>
+                        <Badge tone="red">
+                          {repo.lastErrorSource} failed {timeAgo(repo.lastErrorAt)}
+                        </Badge>
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="hidden w-24 sm:block">
+                  <StatusPlate {...plate} />
+                </span>
+                <span className="mono hidden w-28 items-center gap-1 text-sm md:flex">
                   {repo.openPullRequest && (
                     <>
                       <a href={repo.openPullRequest.url} className="hover:underline" target="_blank" rel="noreferrer">
@@ -164,31 +193,32 @@ const Repos = () => {
                       <CiBadge status={repo.openPullRequest.ciStatus} />
                     </>
                   )}
-                </td>
-                <td className="text-muted">
-                  {repo.enabled ? timeAgo(repo.lastScan.checkedAt ?? repo.lastScannedAt) : "—"}
-                  {repo.enabled && repo.lastScan.gemsChecked !== undefined && (
-                    <div className="text-xs">{pluralize(repo.lastScan.gemsChecked, "gem")} checked</div>
-                  )}
-                  {repo.lastError && (
-                    <div title={repo.lastError}>
-                      <Badge tone="red">
-                        {repo.lastErrorSource} failed {timeAgo(repo.lastErrorAt)}
-                      </Badge>
-                    </div>
-                  )}
-                </td>
-                <td className="text-right">
+                </span>
+                <span className="mono w-16 text-right text-lg text-ink">{gap > 0 ? `+${gap}` : "0"}</span>
+                <span className="hidden w-44 items-center justify-end gap-3 lg:flex">
+                  <input
+                    type="checkbox"
+                    className="form-checkbox"
+                    aria-label={`Enable ${repo.fullName}`}
+                    checked={repo.enabled}
+                    disabled={toggle.isPending}
+                    onChange={() => toggle.mutate(repo)}
+                  />
                   {repo.enabled && (
-                    <button type="button" className="btn" onClick={() => scan.mutate(repo)} disabled={scan.isPending}>
+                    <button
+                      type="button"
+                      className="btn btn--secondary btn--compact"
+                      onClick={() => scan.mutate(repo)}
+                      disabled={scan.isPending}
+                    >
                       Scan now
                     </button>
                   )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                </span>
+              </li>
+            )
+          })}
+        </ol>
       )}
     </section>
   )

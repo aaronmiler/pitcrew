@@ -1,0 +1,864 @@
+/* ========================================
+   CASCADIA / RACING
+   An opt-in theme layered on cascadia.css:
+   motorsport livery plus a control-room feel.
+
+   Usage:
+     <link rel="stylesheet" href="cascadia.css">
+     <link rel="stylesheet" href="racing.css">
+     <html data-style="racing" data-theme="auto">
+
+   data-style="racing" turns the theme on. data-theme picks the mode,
+   exactly as in plain Cascadia:
+     data-theme="dark"   Racing (dark)
+     (none)              Paddock (light)
+     data-theme="auto"   follows the system
+
+   Both attributes go on <html>. Keep fonts/ next to this file.
+
+   How it works: every color token is light-dark(light, dark), so a
+   theme switch only flips color-scheme. Anything that must stay dark
+   in both themes (the header, the tab bar, toasts) sets
+   color-scheme: dark on itself.
+
+   Rules (see RACING.md): ink is the action, gold the highlight, flags
+   are status, the app's identity color lives in the chrome only.
+   ======================================== */
+
+/* ========================================
+   FONTS (self-hosted, latin subset)
+   ======================================== */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/saira-condensed-600-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Saira Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/saira-condensed-700-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+/* ========================================
+   PER-APP CHARACTER (override these in the app stylesheet)
+   Plain :root so an app's own :root block, loaded after
+   this file, wins. See characters/<app>.md for values.
+   ======================================== */
+:root {
+  --app-mark: #f2f4f7;                         /* wordmark + glyph on the chrome */
+  --app-block: #a1a8b2;                        /* active nav fill (black text on it) */
+  --app-tint: light-dark(#f5f6f8, #0d0f12);    /* page background, both themes */
+  --app-map-light: none;                       /* url("maps/map-<app>-light.svg") */
+  --app-map-dark: none;                        /* url("maps/map-<app>-dark.svg") */
+  --app-map-opacity: 0.28;
+}
+
+/* ========================================
+   TOKENS
+   ======================================== */
+:root[data-style="racing"] {
+  color-scheme: light;
+
+  /* Type */
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Saira Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Surfaces & text */
+  --color-bg: var(--app-tint);
+  --color-surface: light-dark(#ffffff, #15181c);
+  --color-surface-alt: light-dark(#f0f2f5, #1c1f23);
+  --color-text: light-dark(#15181c, #f2f4f7);
+  --color-text-secondary: light-dark(#3a3f47, #c4c9d0);
+  --color-text-muted: light-dark(#5b616b, #a1a8b2);
+  --color-border: light-dark(#e3e6ea, #2a2e34);
+  --color-border-strong: light-dark(#cdd2d8, #3a3f47);
+  --color-border-input: light-dark(#80878f, #6b727c);  /* form field edges: 3:1 */
+  --color-chrome: #08090b;                     /* header, tab bar, toasts: dark in both themes */
+
+  /* Action: ink, inverted per theme. The only fill a control gets. */
+  --color-action: light-dark(#15181c, #f2f4f7);
+  --color-action-hover: light-dark(#2b3038, #ffffff);
+  --color-action-active: light-dark(#3a3f47, #c4c9d0);
+  --color-on-action: light-dark(#ffffff, #0d0f12);
+
+  /* Highlight: gold. "You are here", countdowns, eyebrows. Never a control. */
+  --color-highlight: light-dark(#8a6100, #e4a520);
+
+  --color-focus: light-dark(#1f5fae, #8fb1f3);
+  --color-destructive: light-dark(#b3261e, #c22d22);
+  --color-destructive-fg: light-dark(#a8231b, #f08a82);
+  --color-code-fg: var(--color-text);
+  --color-backdrop: light-dark(rgba(21, 24, 28, 0.45), rgba(0, 0, 0, 0.65));
+
+  /* Flags: status only. *-fill for plates and bars, plain for text and edges. */
+  --flag-red: light-dark(#a8231b, #f08a82);
+  --flag-red-fill: light-dark(#b3261e, #c22d22);
+  --flag-red-line: light-dark(#b3261e, #d13a2e);
+  --flag-red-soft: light-dark(#fbe5e3, #2a1715);
+  --flag-yellow: light-dark(#7a5a00, #f2dc4a);
+  --flag-yellow-fill: #f2dc4a;                 /* lemon; ink text on top */
+  --flag-yellow-line: light-dark(#9e8400, #f2dc4a); /* thin marks; lemon is 1.4:1 on white */
+  --flag-yellow-soft: light-dark(#fdf6c7, #2b2710);
+  --flag-green: light-dark(#17703a, #6fd394);
+  --flag-green-fill: light-dark(#17703a, #22784f);
+  --flag-green-line: light-dark(#17703a, #22784f);
+  --flag-green-soft: light-dark(#ddf3e4, #13241b);
+  --flag-blue: light-dark(#1f4fae, #8fb1f3);
+  --flag-blue-fill: light-dark(#1f4fae, #3a6fd8);
+  --flag-blue-line: light-dark(#1f4fae, #3a6fd8);
+  --flag-blue-soft: light-dark(#e2ebfb, #151d2c);
+  --flag-purple: light-dark(#6a3fb0, #c6a8f0);   /* personal best */
+  --flag-purple-fill: light-dark(#6a3fb0, #7a4bc2);
+  --flag-purple-line: light-dark(#6a3fb0, #8656cc);
+  --flag-purple-soft: light-dark(#efe7fb, #1f1830);
+  --flag-gray: light-dark(#5b616b, #a1a8b2);
+  --flag-gray-fill: light-dark(#5b616b, #4b525c);
+  --flag-gray-line: light-dark(#5b616b, #6b727c);
+  --flag-gray-soft: light-dark(#eceef1, #1c1f23);
+
+  /* Cascadia's tint tokens, re-pointed at flags */
+  --tint-positive-bg: var(--flag-green-soft);
+  --tint-positive-fg: var(--flag-green);
+  --tint-warning-bg: var(--flag-yellow-soft);
+  --tint-warning-fg: var(--flag-yellow);
+  --tint-negative-bg: var(--flag-red-soft);
+  --tint-negative-fg: var(--flag-red);
+  --tint-neutral-bg: var(--flag-gray-soft);
+  --tint-neutral-fg: var(--flag-gray);
+  --tint-info-bg: var(--flag-blue-soft);
+  --tint-info-fg: var(--flag-blue);
+
+  /* Charts: ink first. One series is ink; a comparison adds --chart-muted.
+     Categories use the PNW set in order. Flags only for thresholds. */
+  --chart-ink: var(--color-text);
+  --chart-muted: light-dark(#80878f, #6b727c);
+  --chart-grid: var(--color-border);
+  --chart-1: light-dark(#4a6178, #9fb3c8);     /* slate */
+  --chart-2: light-dark(#a65a2a, #d9956a);     /* madrone */
+  --chart-3: light-dark(#1d7a6e, #5fc4b6);     /* trout */
+  --chart-4: light-dark(#8b4f86, #cf9fcd);     /* huckleberry */
+  --chart-5: light-dark(#5f6d24, #b5c46e);     /* moss */
+
+  /* Cascadia's app-accent slots become the ink action, so every base
+     component that used the app color follows the chrome-only rule. */
+  --app-accent: var(--color-action);
+  --app-accent-hover: var(--color-action-hover);
+  --color-on-accent: var(--color-on-action);
+  --interactive-active: var(--color-action-active);
+  --color-brand: var(--color-chrome);
+  --color-brand-fg: var(--color-text);
+
+  /* Shape & depth: square, flat */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow-1: 0 1px 2px light-dark(rgba(21, 24, 28, 0.08), rgba(0, 0, 0, 0.5));
+  --shadow-2: 0 6px 16px light-dark(rgba(21, 24, 28, 0.14), rgba(0, 0, 0, 0.55));
+  --shadow-3: 0 12px 32px light-dark(rgba(21, 24, 28, 0.18), rgba(0, 0, 0, 0.6));
+  --skeleton-shimmer: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06));
+
+  /* Chamfer for callouts and signs only. Never on a control. */
+  --chamfer: 12px;
+
+  /* Image tokens can't use light-dark(); the theme blocks below swap them. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a919b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+  --app-map: var(--app-map-light);
+}
+
+:root[data-style="racing"][data-theme="dark"] {
+  color-scheme: dark;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%230d0f12' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+  --app-map: var(--app-map-dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-style="racing"][data-theme="auto"] {
+    color-scheme: dark;
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%230d0f12' stroke-width='2' stroke-linecap='square' d='M2.5 6.5L5 9l4.5-5.5'/%3E%3C/svg%3E");
+    --app-map: var(--app-map-dark);
+  }
+}
+
+/* ========================================
+   BASE & TYPE
+   ======================================== */
+[data-style="racing"] ::selection {
+  background-color: color-mix(in srgb, var(--color-highlight) 35%, transparent);
+}
+
+[data-style="racing"] .display-hero,
+[data-style="racing"] .page-heading,
+[data-style="racing"] .section-heading,
+[data-style="racing"] .modal-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-text);
+}
+[data-style="racing"] .display-hero { font-size: 3.5rem; }
+[data-style="racing"] .page-heading { font-size: 2.75rem; }
+[data-style="racing"] .section-heading { font-size: 1.5rem; letter-spacing: 0.05em; }
+[data-style="racing"] .modal-title { font-size: 1.5rem; letter-spacing: 0.04em; }
+
+[data-style="racing"] .card-title,
+[data-style="racing"] .subsection-title { font-weight: 600; }
+
+/* Section label: small caps, tracked. Numbered at intensity 3+: "01 // Tasks" */
+[data-style="racing"] .label,
+[data-style="racing"] .caption {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Eyebrow above a page heading: the highlight color */
+[data-style="racing"] .eyebrow {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+  margin-bottom: var(--space-2);
+}
+
+/* Ids, timestamps, counts, readouts */
+[data-style="racing"] .mono,
+[data-style="racing"] code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+[data-style="racing"] .mono { font-size: 0.75rem; color: var(--color-text-muted); }
+[data-style="racing"] code { background-color: var(--color-surface-alt); }
+
+[data-style="racing"] .section > .section-heading { color: var(--color-text); }
+
+/* Links: ink, underlined. Standalone links use .btn--ghost. */
+[data-style="racing"] a:not([class]):not(nav a) {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-style="racing"] a:not([class]):not(nav a):hover { color: var(--color-highlight); }
+
+/* ========================================
+   HEADER (readout style)
+   Markup: <nav class="nav-bar">
+             <a class="app-name" href="/"><svg class="app-glyph">…</svg>Delta</a>
+             <ul class="nav-links"><li><a class="active" aria-current="page">…</a></li></ul>
+             <div class="readouts"><span class="readout flag-green">Vault linked</span></div>
+           </nav>
+   ======================================== */
+[data-style="racing"] .nav-bar {
+  color-scheme: dark;
+  min-height: 56px;
+  padding: 0 var(--space-10);
+  gap: var(--space-6);
+  background-color: var(--color-chrome);
+  border-bottom: 1px solid color-mix(in srgb, var(--app-block) 55%, transparent);
+}
+
+[data-style="racing"] .nav-bar .app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--app-mark);
+  white-space: nowrap;
+}
+
+[data-style="racing"] .app-glyph {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--app-mark);
+}
+
+[data-style="racing"] .nav-bar .nav-links { gap: 2px; }
+
+/* Links and dropdown triggers (<button>) in the nav look the same */
+[data-style="racing"] .nav-bar .nav-links :is(a, button) {
+  display: block;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  line-height: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 5px 10px;
+  border-bottom: 0;
+  text-decoration: none;
+}
+
+[data-style="racing"] .nav-bar .nav-links :is(a, button):hover,
+[data-style="racing"] .nav-bar .nav-links button[aria-expanded="true"] { color: var(--color-text); }
+
+[data-style="racing"] .nav-bar .nav-links a.active,
+[data-style="racing"] .nav-bar .nav-links a[aria-current="page"],
+[data-style="racing"] .nav-bar .nav-links button.active {
+  background-color: var(--app-block);
+  color: #000;
+}
+
+/* App actions on the right of the header (Ask, theme toggle, account).
+   The chrome is color-scheme: dark, so normal .btn classes render as
+   dark-mode buttons here. */
+[data-style="racing"] .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+/* After readouts, which already take the free space */
+[data-style="racing"] .readouts + .nav-actions { margin-left: var(--space-4); }
+
+[data-style="racing"] .readouts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+[data-style="racing"] .readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+[data-style="racing"] .readout::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background-color: var(--flag, var(--color-text-muted));
+}
+
+@media (max-width: 640px) {
+  [data-style="racing"] .nav-bar { padding: 0 var(--space-4); }
+  [data-style="racing"] .nav-bar .readout:not(:first-child) { display: none; }
+}
+
+/* Mobile tab bar: chrome, active item filled with the app block */
+[data-style="racing"] .tab-bar {
+  color-scheme: dark;
+  background-color: var(--color-chrome);
+  border-top: 1px solid color-mix(in srgb, var(--app-block) 55%, transparent);
+}
+[data-style="racing"] .tab-bar-item {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+[data-style="racing"] .tab-bar-item.active,
+[data-style="racing"] .tab-bar-item[aria-current="page"] {
+  background-color: var(--app-block);
+  color: #000;
+}
+[data-style="racing"] .tab-bar-item.active::before { content: none; }
+
+/* ========================================
+   PAGE HEAD (with the app's map)
+   Markup: <header class="page-head"><span class="eyebrow">…</span><h1 class="page-heading">…</h1></header>
+   ======================================== */
+[data-style="racing"] .page-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-8) 0 var(--space-6);
+}
+
+[data-style="racing"] .page-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -1;
+  background-image: var(--app-map);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  /* fade out on every side instead of a hard crop */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 35%, #000 88%, transparent),
+    linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+  opacity: var(--app-map-opacity);
+  pointer-events: none;
+}
+
+/* ========================================
+   BUTTONS
+   Primary is a plain square ink fill. One per view.
+   ======================================== */
+[data-style="racing"] .btn {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-style="racing"] .btn--compact { height: 32px; padding: 0 12px; }
+[data-style="racing"] .btn--large { height: 52px; padding: 0 24px; font-size: 0.875rem; }
+
+[data-style="racing"] .btn--primary:hover { box-shadow: none; }
+[data-style="racing"] .btn--primary:active { color: var(--color-on-action); }
+
+[data-style="racing"] .btn--secondary {
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+[data-style="racing"] .btn--secondary:hover {
+  background-color: var(--color-surface-alt);
+  border-color: var(--color-text-muted);
+  color: var(--color-text);
+}
+
+[data-style="racing"] .btn--ghost { color: var(--color-text); padding: 0 10px; }
+[data-style="racing"] .btn--ghost:hover {
+  background-color: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+/* Destructive is an outline; it fills only inside a confirm dialog. */
+[data-style="racing"] .btn--destructive {
+  background-color: transparent;
+  color: var(--color-destructive-fg);
+  border-color: var(--color-destructive);
+}
+[data-style="racing"] .btn--destructive:hover {
+  opacity: 1;
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--color-destructive) 14%, transparent);
+}
+[data-style="racing"] .modal .btn--destructive,
+[data-style="racing"] .btn--destructive.btn--confirm {
+  background-color: var(--color-destructive);
+  color: #fff;
+}
+
+[data-style="racing"] .btn:disabled { opacity: 0.4; }
+
+/* Icon button: square, always aria-label */
+[data-style="racing"] .btn--icon { width: 40px; padding: 0; }
+
+[data-style="racing"] .fab {
+  border-radius: 0;
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+}
+
+/* ========================================
+   CARDS, CALLOUTS, SIGNS
+   ======================================== */
+[data-style="racing"] .card {
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+}
+[data-style="racing"] .card--interactive:hover { transform: none; box-shadow: none; }
+
+/* Corner tick (intensity 4+): a highlight bracket on the top-left corner */
+[data-style="racing"] .ticked { position: relative; }
+[data-style="racing"] .ticked::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid var(--color-highlight);
+  border-left: 2px solid var(--color-highlight);
+  pointer-events: none;
+}
+
+/* Callout: the chamfered sign. Next up, a PB, an empty state. Not interactive. */
+[data-style="racing"] .callout {
+  position: relative;
+  background-color: var(--color-surface-alt);
+  border-left: 3px solid var(--flag-line, var(--color-highlight));
+  padding: var(--space-4) var(--space-5);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%);
+}
+
+/* Pit board: a big-number sign, readable across a room. Dark in both themes. */
+[data-style="racing"] .pit-board {
+  color-scheme: dark;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--color-chrome);
+  color: var(--color-text);
+  border-left: 4px solid var(--app-block);
+  padding: var(--space-4) var(--space-5);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+[data-style="racing"] .pit-board .stat-value { font-size: 3.5rem; }
+
+/* ========================================
+   STATS
+   ======================================== */
+[data-style="racing"] .stat-card {
+  text-align: left;
+  box-shadow: inset 0 -3px 0 var(--flag-line, transparent);
+}
+[data-style="racing"] .stat-value {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
+}
+[data-style="racing"] .stat-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ========================================
+   FLAGS
+   Set a flag on any element; components read --flag / --flag-text.
+     .edge       left edge stripe (rows, list items, cards)
+     .stat-card  bottom bar
+     .badge      plate text color
+     .readout    status dot
+     .callout    left edge
+   ======================================== */
+[data-style="racing"] .flag-red    { --flag: var(--flag-red-fill);    --flag-line: var(--flag-red-line);    --flag-text: var(--flag-red); }
+[data-style="racing"] .flag-yellow { --flag: var(--flag-yellow-fill); --flag-line: var(--flag-yellow-line); --flag-text: var(--flag-yellow); }
+[data-style="racing"] .flag-green  { --flag: var(--flag-green-fill);  --flag-line: var(--flag-green-line);  --flag-text: var(--flag-green); }
+[data-style="racing"] .flag-blue   { --flag: var(--flag-blue-fill);   --flag-line: var(--flag-blue-line);   --flag-text: var(--flag-blue); }
+[data-style="racing"] .flag-purple { --flag: var(--flag-purple-fill); --flag-line: var(--flag-purple-line); --flag-text: var(--flag-purple); }
+[data-style="racing"] .flag-gray   { --flag: var(--flag-gray-fill);   --flag-line: var(--flag-gray-line);   --flag-text: var(--flag-gray); }
+
+[data-style="racing"] .edge { box-shadow: inset 3px 0 0 var(--flag-line, var(--color-border-strong)); }
+
+/* ========================================
+   BADGES -> PLATES
+   Square, outlined, display caps. .badge--solid fills.
+   ======================================== */
+[data-style="racing"] .badge,
+[data-style="racing"] .plate {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background-color: transparent;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--flag-text, var(--color-text-secondary));
+}
+[data-style="racing"] .badge--neutral  { background: none; color: var(--flag-gray); }
+[data-style="racing"] .badge--positive { background: none; color: var(--flag-green); }
+[data-style="racing"] .badge--warning  { background: none; color: var(--flag-yellow); }
+[data-style="racing"] .badge--negative { background: none; color: var(--flag-red); }
+[data-style="racing"] .badge--info     { background: none; color: var(--flag-blue); }
+[data-style="racing"] .badge--pb       { background: none; color: var(--flag-purple); }
+[data-style="racing"] .badge--accent   { background: none; color: var(--color-text); }
+
+[data-style="racing"] .badge--solid {
+  background-color: var(--flag, var(--color-action));
+  border-color: var(--flag, var(--color-action));
+  color: #fff;
+}
+[data-style="racing"] .badge--solid.flag-yellow { color: #15181c; }
+
+/* ========================================
+   ALERTS
+   ======================================== */
+[data-style="racing"] .alert {
+  border-left: 3px solid var(--tint-neutral-fg);
+  color: var(--color-text-secondary);
+}
+[data-style="racing"] .alert .alert-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+[data-style="racing"] .alert--info     { border-left-color: var(--flag-blue-fill);   color: var(--color-text); }
+[data-style="racing"] .alert--positive { border-left-color: var(--flag-green-fill);  color: var(--color-text); }
+[data-style="racing"] .alert--warning  { border-left-color: var(--flag-yellow-line); color: var(--color-text); }
+[data-style="racing"] .alert--negative { border-left-color: var(--flag-red-fill);    color: var(--color-text); }
+[data-style="racing"] .alert--info .alert-title     { color: var(--flag-blue); }
+[data-style="racing"] .alert--positive .alert-title { color: var(--flag-green); }
+[data-style="racing"] .alert--warning .alert-title  { color: var(--flag-yellow); }
+[data-style="racing"] .alert--negative .alert-title { color: var(--flag-red); }
+
+/* Hazard hatch: a warning stripe. Intensity 4+ only. */
+[data-style="racing"] .alert--hatch { border-left-width: 0; padding-left: 0; }
+[data-style="racing"] .alert--hatch::before {
+  content: "";
+  flex: 0 0 36px;
+  align-self: stretch;
+  margin: calc(-1 * var(--space-4)) 0;
+  background: repeating-linear-gradient(-45deg, var(--flag-yellow-fill) 0 5px, transparent 5px 12px);
+}
+
+/* ========================================
+   TOASTS
+   ======================================== */
+[data-style="racing"] .toast {
+  color-scheme: dark;
+  background-color: var(--color-chrome);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+}
+[data-style="racing"] .toast .toast-action {
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+[data-style="racing"] .form-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+[data-style="racing"] .form-input {
+  border-color: var(--color-border-input);
+}
+/* Single-line fields match .btn (40px) so a field and its button line up */
+[data-style="racing"] .form-input:not(textarea):not([multiple]) {
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+[data-style="racing"] .form-input:hover:not(:disabled) { border-color: var(--color-text-muted); }
+[data-style="racing"] .form-input:focus {
+  border-color: var(--color-text);
+  box-shadow: inset 3px 0 0 var(--color-highlight);
+}
+/* The ink edge and highlight bar are the focus indicator; drop Cascadia's outer ring on text fields */
+[data-style="racing"] .form-input:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--color-highlight); }
+[data-style="racing"] .form-input[aria-invalid="true"] {
+  border-color: var(--color-destructive);
+  box-shadow: inset 3px 0 0 var(--color-destructive);
+}
+[data-style="racing"] .form-input[aria-invalid="true"]:focus { border-color: var(--color-text); }
+[data-style="racing"] .form-help { font-size: 0.75rem; color: var(--color-text-muted); margin-top: var(--space-1); }
+[data-style="racing"] .form-help--error { color: var(--color-destructive-fg); }
+
+[data-style="racing"] .form-checkbox,
+[data-style="racing"] .form-radio { border-color: var(--color-border-input); }
+[data-style="racing"] .form-checkbox { border-radius: 0; }
+[data-style="racing"] .form-checkbox:checked {
+  background-color: var(--color-action);
+  border-color: var(--color-action);
+  background-image: var(--check-mark);
+}
+/* The one round thing: a radio has to read as a radio. */
+[data-style="racing"] .form-radio { border-radius: 50%; }
+[data-style="racing"] .form-radio:checked { border-color: var(--color-action); }
+
+/* Switch: a state, so on is the green flag, never gold or ink. */
+[data-style="racing"] .switch {
+  width: 40px;
+  height: 22px;
+  border-radius: 0;
+  background-color: var(--color-border-input);
+}
+[data-style="racing"] .switch::before {
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: light-dark(#ffffff, #c4c9d0);
+}
+[data-style="racing"] .switch:checked { background-color: var(--flag-green-fill); }
+[data-style="racing"] .switch:checked::before { transform: translateX(18px); background-color: #fff; }
+
+/* ========================================
+   TABLES
+   ======================================== */
+[data-style="racing"] .table-container {
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+}
+[data-style="racing"] thead th {
+  background-color: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  border-bottom-color: var(--color-border-strong);
+}
+[data-style="racing"] tbody tr:nth-child(even) { background-color: transparent; }
+[data-style="racing"] tbody tr:hover { background-color: var(--color-surface-alt); }
+/* Status per row: put .edge.flag-* on the first <td> */
+
+/* ========================================
+   TABS, MENU, BREADCRUMBS
+   ======================================== */
+[data-style="racing"] .tab {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-style="racing"] .tab.active,
+[data-style="racing"] .tab[aria-selected="true"] { border-bottom-color: var(--color-text); }
+
+[data-style="racing"] .menu { box-shadow: var(--shadow-2); }
+
+/* Segmented control: pick one of a few views or ranges (30 days / 90 days).
+   A selection, not an action: selected looks like the active tab, never the primary fill.
+   Markup: <div class="segmented" role="group" aria-label="Range">
+             <button type="button" aria-pressed="true">30 days</button> ...
+           </div> */
+[data-style="racing"] .segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border-strong);
+}
+[data-style="racing"] .segmented > :is(button, a) {
+  height: 38px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+}
+[data-style="racing"] .segmented > :is(button, a) + :is(button, a) { border-left: 1px solid var(--color-border-strong); }
+[data-style="racing"] .segmented > :is(button, a):hover { color: var(--color-text); }
+[data-style="racing"] .segmented > :is([aria-pressed="true"], [aria-current], .active) {
+  color: var(--color-text);
+  background-color: var(--color-surface-alt);
+  box-shadow: inset 0 -2px 0 var(--color-text);
+}
+[data-style="racing"] .segmented > :is(button, a):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+[data-style="racing"] .breadcrumbs {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+[data-style="racing"] .breadcrumbs li:not(:last-child)::after { content: "//"; }
+
+/* ========================================
+   PROGRESS, SKELETON, EMPTY STATE
+   ======================================== */
+[data-style="racing"] .progress {
+  height: 6px;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--color-border);
+}
+[data-style="racing"] .progress-fill {
+  border-radius: 0;
+  background-color: var(--flag-line, var(--color-action));
+}
+
+[data-style="racing"] .skeleton--circle { border-radius: 0; }
+
+[data-style="racing"] .empty-state-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ========================================
+   MODAL, HERO
+   ======================================== */
+[data-style="racing"] .modal {
+  border: 1px solid var(--color-border-strong);
+  border-top: 3px solid var(--color-text);
+}
+[data-style="racing"] .hero { text-align: left; }
+[data-style="racing"] .hero .display-hero { color: var(--color-text); }
+
+/* ========================================
+   INTENSITY 1
+   <html data-intensity="1">: racing only in the chrome.
+   Sentence-case headings, no header readouts. Levels 2-5
+   are a matter of which classes the app uses (RACING.md).
+   ======================================== */
+[data-style="racing"][data-intensity="1"] :is(.display-hero, .page-heading, .section-heading, .modal-title, .empty-state-title) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-style="racing"][data-intensity="1"] .readouts { display: none; }
+[data-style="racing"][data-intensity="1"] .readouts + .nav-actions { margin-left: auto; }
+
+/* ========================================
+   MOTION
+   Snap, then settle. Pulse only for live states.
+   ======================================== */
+[data-style="racing"] .live::before { animation: racing-pulse 1.6s var(--ease) infinite; }
+@keyframes racing-pulse {
+  50% { opacity: 0.35; }
+}

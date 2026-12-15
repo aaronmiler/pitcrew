@@ -36,9 +36,9 @@ const ScanSummary = ({ scan, advisoryDb }: IScanSummary) => {
         <p className="text-flag-yellow">
           {pluralize(scan.ignored.length, "advisory", "advisories")} ignored by the repo&apos;s bundler-audit config:{" "}
           {scan.ignored.map((id) => (
-            <code key={id} className="mr-1">
+            <span key={id} className="mono mr-1">
               {id}
-            </code>
+            </span>
           ))}
         </p>
       )}

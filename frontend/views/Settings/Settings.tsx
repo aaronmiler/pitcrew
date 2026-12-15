@@ -14,7 +14,10 @@ const Settings = () => {
 
   return (
     <section className="space-y-6">
-      <h1 className="heading">Settings</h1>
+      <header className="page-head">
+        <span className="eyebrow">Pit config</span>
+        <h1 className="page-heading">Settings</h1>
+      </header>
       <PrTitles settings={settings} />
       <BranchNames settings={settings} />
       <KeepCurrent settings={settings} />
