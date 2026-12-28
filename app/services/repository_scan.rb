@@ -22,6 +22,7 @@ class RepositoryScan < ApplicationService
 
     # The first recording of locked_versions counts as a change, so kept-current gems get checked.
     lockfile_changed = lockfile[:sha] != repository.lockfile_sha || repository.locked_versions.blank?
+    @baseline = repository.last_scanned_at.nil? # first scan ever: what it finds is backlog
     ignore = ignored
     results = Lockfile::Audit.call(content: lockfile[:content], ignore:)
     summary = ActiveRecord::Base.transaction { record(results) }
@@ -60,7 +61,7 @@ class RepositoryScan < ApplicationService
       finding = @repository.findings.find_or_initialize_by(advisory:)
       locked_version = result.gem.version.to_s
       if finding.new_record? || finding.resolved?
-        finding.detect!(locked_version, at: now)
+        finding.detect!(locked_version, at: now, baseline: @baseline)
         detected += 1
       else
         finding.update!(locked_version:)

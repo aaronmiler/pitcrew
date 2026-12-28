@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_170100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,6 +32,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_170100) do
     t.datetime "first_seen_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "baseline", default: false, null: false
     t.index ["ecosystem", "package_name", "cve"], name: "index_advisories_on_ecosystem_and_package_name_and_cve", unique: true, where: "(cve IS NOT NULL)"
     t.index ["ecosystem", "package_name", "ghsa"], name: "index_advisories_on_ecosystem_and_package_name_and_ghsa", unique: true, where: "(ghsa IS NOT NULL)"
     t.index ["ecosystem", "package_name", "source_id"], name: "index_advisories_on_ecosystem_and_package_name_and_source_id", unique: true
@@ -59,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_170100) do
     t.datetime "resolved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "baseline", default: false, null: false
     t.index ["advisory_id"], name: "index_findings_on_advisory_id"
     t.index ["fix_pull_request_id"], name: "index_findings_on_fix_pull_request_id"
     t.index ["repository_id", "advisory_id"], name: "index_findings_on_repository_id_and_advisory_id", unique: true

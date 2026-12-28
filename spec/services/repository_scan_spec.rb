@@ -30,6 +30,17 @@ RSpec.describe RepositoryScan do
     expect(rack.events.pluck(:kind)).to eq(["detected"])
   end
 
+  it "marks what the first scan finds as baseline, and later detections as not" do
+    described_class.call(repository:)
+    expect(repository.findings).to all(be_baseline)
+
+    # Start over without findings: destroying them would trip the events' read-only guard.
+    FindingEvent.delete_all
+    Finding.delete_all
+    described_class.call(repository: repository.reload, force: true)
+    expect(repository.findings).to all(satisfy { !it.baseline? })
+  end
+
   it "records the lockfile sha, Ruby version and scan time" do
     described_class.call(repository:)
 

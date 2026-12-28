@@ -9,6 +9,7 @@ module AdvisoryDb
       files = changed_files(before, after)
       return [] if files.empty?
 
+      @baseline = before.nil? # a fresh clone: everything in it is backlog, not a detection
       @added_at = first_commit_times
       files.filter_map { |relative| import(relative) }
     end
@@ -52,6 +53,7 @@ module AdvisoryDb
         source_committed_at: @added_at[relative] || record.source_committed_at
       )
       record.first_seen_at ||= Time.current
+      record.baseline = @baseline if created
       record.save!
       record.id if created
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e

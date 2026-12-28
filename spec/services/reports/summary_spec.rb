@@ -59,6 +59,26 @@ RSpec.describe Reports::Summary do
     expect(described_class.call(range: "30d", now:)[:totals]).to include(auto_fixed: 1, needs_attention: 0)
   end
 
+  describe "baseline" do
+    it "keeps a first-scan backlog out of detection-relative timings, but still counts the fix" do
+      finding = auto_fix(detected: now - 10.days, pr: now - 9.days, merged: now - 8.days)
+      finding.update!(baseline: true)
+      auto_fix(detected: now - 3.days, pr: now - 3.days + 1.hour, merged: now - 2.days)
+
+      report = described_class.call(range: "30d", now:)
+
+      expect(report[:totals]).to include(auto_fixed: 2, detected_to_merged: 1.day.to_i)
+      expect(report[:exposure][:detected_to_pr]).to include(count: 1)
+    end
+
+    it "leaves baseline advisories out of the head start" do
+      create(:advisory, source_committed_at: now - 2.days, ghsa_reviewed_at: now - 9.days, baseline: true)
+      create(:advisory, source_committed_at: now - 1.day, ghsa_reviewed_at: now - 2.days)
+
+      expect(described_class.call(range: "30d", now:)[:head_start]).to include(count: 1, median: -1.day.to_i)
+    end
+  end
+
   describe "exposure" do
     it "times each stage from the latest detection before the merge" do
       finding = auto_fix(detected: now - 10.days, pr: now - 10.days + 2.hours, merged: now - 9.days)

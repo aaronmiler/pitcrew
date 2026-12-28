@@ -53,14 +53,16 @@ module Reports
         pr = history.find { (it.pr_opened? || it.pr_updated?) && it.occurred_at >= detected.occurred_at }
         published_on = finding.advisory.published_on
         published = published_on.in_time_zone if published_on && published_on > finding.repository.created_at.to_date
+        # A first-scan backlog isn't response speed: its detection-relative stages stay out.
+        backlog = finding.baseline?
         {
           repository_id: finding.repository_id,
           merged_at: merge.occurred_at,
           published_to_detected: published && seconds(published, detected.occurred_at),
           published_to_merged: published && seconds(published, merge.occurred_at),
-          detected_to_pr: pr && seconds(detected.occurred_at, pr.occurred_at),
+          detected_to_pr: (seconds(detected.occurred_at, pr.occurred_at) if pr && !backlog),
           pr_to_merged: pr && seconds(pr.occurred_at, merge.occurred_at),
-          detected_to_merged: seconds(detected.occurred_at, merge.occurred_at)
+          detected_to_merged: (seconds(detected.occurred_at, merge.occurred_at) unless backlog)
         }
       end
     end
@@ -95,9 +97,10 @@ module Reports
 
     # How long after ruby-advisory-db had an advisory GitHub reviewed it (when Dependabot
     # would have known). Negative when GitHub was first; shown as is. Only advisories new
-    # since the first import have GitHub dates.
+    # since the first import have GitHub dates; baseline ones (the first clone) are left out
+    # explicitly, not by the dates happening to be missing.
     def head_start(window)
-      leads = Advisory.where(source_committed_at: window).where.not(ghsa_reviewed_at: nil)
+      leads = Advisory.where(baseline: false, source_committed_at: window).where.not(ghsa_reviewed_at: nil)
         .pluck(:source_committed_at, :ghsa_reviewed_at).map { |ours, github| seconds(ours, github) }
       { median: median(leads), count: leads.size, ahead: leads.count(&:positive?), behind: leads.count(&:negative?) }
     end

@@ -47,6 +47,16 @@ RSpec.describe "AdvisoryDb sync + import" do
       expect(Advisory.count).to eq(3)
     end
 
+    it "marks the first clone as baseline, and later advisories as not" do
+      origin = build_advisory_origin(@tmp, only: ["gems/rack/CVE-2025-27610.yml"])
+      AdvisoryDb::Import.call(path: checkout, **sync(origin))
+      add_advisory(origin, "gems/rack-session/CVE-2025-46336.yml")
+      AdvisoryDb::Import.call(path: checkout, **sync(origin))
+
+      expect(Advisory.find_by!(package_name: "rack")).to be_baseline
+      expect(Advisory.find_by!(package_name: "rack-session")).not_to be_baseline
+    end
+
     it "imports only what changed between two heads, and returns the new ids" do
       origin = build_advisory_origin(@tmp, only: ["gems/rack/CVE-2025-27610.yml"])
       AdvisoryDb::Import.call(path: checkout, **sync(origin))

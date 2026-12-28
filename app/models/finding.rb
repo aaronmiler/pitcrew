@@ -19,9 +19,10 @@ class Finding < ApplicationRecord
   # State changes. Each appends its event: finding_events is the append-only history value
   # reporting reads, so status never changes without one (or, for repeats, without a reason).
 
-  # Seen in the lockfile: new, or back after being resolved.
-  def detect!(locked_version, at: Time.current)
-    update!(status: "open", locked_version:, detected_at: at, resolved_at: nil, reason: nil)
+  # Seen in the lockfile: new, or back after being resolved. `baseline` marks a backlog found
+  # on the repo's first scan, which reports leave out of speed measures.
+  def detect!(locked_version, at: Time.current, baseline: false)
+    update!(status: "open", locked_version:, detected_at: at, resolved_at: nil, reason: nil, baseline:)
     record_event!(:detected, at:, locked_version:)
   end
 
