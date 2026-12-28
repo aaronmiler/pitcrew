@@ -212,7 +212,13 @@ export interface Report {
     "publishedToDetected" | "detectedToPr" | "prToMerged" | "detectedToMerged" | "publishedToMerged",
     ReportStage
   >
-  headStart: { median: number | null; count: number; ahead: number; behind: number }
+  firstSource: {
+    count: number
+    githubFirst: number
+    rubysecFirst: number
+    githubOnly: number
+    medianGap: number | null
+  }
   trend: ReportWeek[]
   repos: ReportRepo[]
 }

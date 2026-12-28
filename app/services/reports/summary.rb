@@ -24,7 +24,7 @@ module Reports
         totals: totals(rows, fixes),
         previous: length && previous_totals((now - (2 * length))...(now - length)),
         exposure: exposure(fixes),
-        head_start: head_start(window),
+        first_source: first_source(window),
         trend: trend(now),
         repos: repos(rows, fixes)
       }
@@ -95,14 +95,21 @@ module Reports
       end
     end
 
-    # How long after ruby-advisory-db had an advisory GitHub reviewed it (when Dependabot
-    # would have known). Negative when GitHub was first; shown as is. Only advisories new
-    # since the first import have GitHub dates; baseline ones (the first clone) are left out
-    # explicitly, not by the dates happening to be missing.
-    def head_start(window)
-      leads = Advisory.where(baseline: false, source_committed_at: window).where.not(ghsa_reviewed_at: nil)
-        .pluck(:source_committed_at, :ghsa_reviewed_at).map { |ours, github| seconds(ours, github) }
-      { median: median(leads), count: leads.size, ahead: leads.count(&:positive?), behind: leads.count(&:negative?) }
+    # Which database had each new advisory first: GitHub by its review date (when Dependabot
+    # would have known), ruby-advisory-db by its commit. Baseline (initial import) advisories
+    # are left out.
+    def first_source(window)
+      dates = Advisory.where(baseline: false)
+        .where(source_committed_at: window).or(Advisory.where(baseline: false, ghsa_reviewed_at: window))
+        .pluck(:source_committed_at, :ghsa_reviewed_at)
+        .select { |pair| window.cover?(pair.compact.min) }
+      both = dates.select { |ours, github| ours && github }
+      github_only = dates.count { |ours, _| ours.nil? }
+      github_first = github_only + both.count { |ours, github| github < ours }
+      {
+        count: dates.size, github_first:, rubysec_first: dates.size - github_first, github_only:,
+        median_gap: median(both.map { |ours, github| seconds(ours, github) })
+      }
     end
 
     # Weekly totals (weeks start Monday), oldest first.

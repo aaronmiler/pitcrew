@@ -11,6 +11,11 @@ Rails.application.configure do
       class: "AdvisoryDbSyncJob",
       description: "Pull ruby-advisory-db, index changes, rescan repos on new advisories"
     },
+    github_advisory_sync: {
+      cron: "3-59/15 * * * *",
+      class: "GithubAdvisorySyncJob",
+      description: "Index GitHub's advisory database, rescan repos when it changes what matches"
+    },
     pull_request_sync: {
       cron: "*/5 * * * *",
       class: "PullRequestSyncJob",

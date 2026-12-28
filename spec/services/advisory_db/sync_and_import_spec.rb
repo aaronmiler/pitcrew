@@ -68,6 +68,16 @@ RSpec.describe "AdvisoryDb sync + import" do
       expect(Advisory.count).to eq(2)
     end
 
+    it "takes over the row GitHub created first" do
+      github = create(:advisory, :github_only, cve: nil, ghsa: "GHSA-7wqh-767x-r66v", source_id: "GHSA-7wqh-767x-r66v")
+      origin = build_advisory_origin(@tmp, only: ["gems/rack/CVE-2025-27610.yml"])
+
+      AdvisoryDb::Import.call(path: checkout, **sync(origin))
+
+      expect(Advisory.sole).to eq(github)
+      expect(github.reload).to have_attributes(source_id: "CVE-2025-27610", sources: ["ruby-advisory-db", "github"])
+    end
+
     it "does nothing when the heads match" do
       origin = build_advisory_origin(@tmp)
       heads = sync(origin)

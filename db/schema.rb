@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -33,6 +33,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "baseline", default: false, null: false
+    t.datetime "rubysec_seen_at"
+    t.datetime "github_seen_at"
+    t.string "github_ranges", default: [], null: false, array: true
+    t.string "github_severity"
+    t.datetime "withdrawn_at"
     t.index ["ecosystem", "package_name", "cve"], name: "index_advisories_on_ecosystem_and_package_name_and_cve", unique: true, where: "(cve IS NOT NULL)"
     t.index ["ecosystem", "package_name", "ghsa"], name: "index_advisories_on_ecosystem_and_package_name_and_ghsa", unique: true, where: "(ghsa IS NOT NULL)"
     t.index ["ecosystem", "package_name", "source_id"], name: "index_advisories_on_ecosystem_and_package_name_and_source_id", unique: true
@@ -262,6 +267,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_210000) do
     t.string "advisory_db_commit"
     t.datetime "advisory_db_committed_at"
     t.datetime "advisory_db_checked_at"
+    t.datetime "github_advisories_synced_at"
+    t.datetime "github_advisories_changed_at"
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 

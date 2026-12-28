@@ -35,7 +35,7 @@ RSpec.describe Finding, type: :model do
       finding.detect!("3.1.0")
 
       expect(finding).to have_attributes(status: "open", locked_version: "3.1.0", resolved_at: nil, reason: nil)
-      expect(finding.events.last).to have_attributes(kind: "detected", metadata: { "locked_version" => "3.1.0" })
+      expect(finding.events.last).to have_attributes(kind: "detected", metadata: { "locked_version" => "3.1.0", "sources" => ["ruby-advisory-db"] })
     end
 
     it "detects as not baseline by default, and as baseline when told" do

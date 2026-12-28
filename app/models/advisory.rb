@@ -8,6 +8,14 @@ class Advisory < ApplicationRecord
   validates :cve, uniqueness: { scope: %i[ecosystem package_name] }, allow_nil: true
   validates :ghsa, uniqueness: { scope: %i[ecosystem package_name] }, allow_nil: true
 
+  # Listed by GitHub and not (yet) by ruby-advisory-db.
+  scope :github_only, -> { rubygems.where(rubysec_seen_at: nil, withdrawn_at: nil).where.not(github_seen_at: nil) }
+
+  # Which databases have it.
+  def sources
+    { "ruby-advisory-db" => rubysec_seen_at, "github" => github_seen_at }.compact.keys
+  end
+
   # The id people recognize: CVE first, then GHSA, then the source's own id.
   def identifier
     cve.presence || ghsa.presence || source_id

@@ -1,13 +1,15 @@
 # Pitcrew
 
 Keeps Ruby dependencies free of known CVEs so `bundle audit` never blocks a deploy.
-Pitcrew polls [ruby-advisory-db](https://github.com/rubysec/ruby-advisory-db), scans
+Pitcrew polls [ruby-advisory-db](https://github.com/rubysec/ruby-advisory-db) and
+[GitHub's advisory database](https://github.com/advisories), scans
 selected GitHub repos, makes the smallest lockfile change that clears each advisory, and
 opens one PR per repo. It replaces Dependabot for Ruby.
 
 ## How it works
 
-1. **Advisories:** pulls ruby-advisory-db every 15 minutes (the same source `bundle audit` uses).
+1. **Advisories:** every 15 minutes, pulls ruby-advisory-db (the source `bundle audit` uses)
+   and GitHub's advisory database, which often has an advisory days earlier.
 2. **Repos:** checks each enabled repo's `Gemfile.lock` through the GitHub API and scans it when it changes.
 3. **Fix:** for each vulnerable gem, runs `bundle lock --update <gem> --conservative`
    (`--patch`, then `--minor`) in a resolver sidecar for the repo's Ruby version, and

@@ -1,7 +1,7 @@
 import { duration, percent, pluralize } from "../../lib/format"
 import type { Report, ReportTotals, ReportWeek } from "../../types"
 import Exposure from "./Exposure"
-import HeadStart from "./HeadStart"
+import FirstSource from "./FirstSource"
 import { hours, RANGES, weekLabel } from "./reportFormat"
 import RepoTable from "./RepoTable"
 import Tile, { Delta } from "./Tile"
@@ -67,7 +67,7 @@ const ReportBody = ({ report }: { report: Report }) => {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Exposure report={report} />
-        <HeadStart report={report} />
+        <FirstSource report={report} />
       </div>
 
       <RepoTable report={report} />

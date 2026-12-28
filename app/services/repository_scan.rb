@@ -32,7 +32,7 @@ class RepositoryScan < ApplicationService
       lockfile_sha: lockfile[:sha], runtimes: repository.with_runtime(:ruby, ruby_version), last_scanned_at: now,
       locked_versions: versions,
       last_scan: {
-        checked_at: now, audited_at: now, lockfile_sha: lockfile[:sha], advisory_db_commit:,
+        checked_at: now, audited_at: now, lockfile_sha: lockfile[:sha], advisory_db_commit:, github_advisories_changed_at:,
         gems_checked: versions.size, advisories_checked: Advisory.where(ecosystem: "rubygems").count,
         ignored: ignore, **summary
       }
@@ -44,7 +44,12 @@ class RepositoryScan < ApplicationService
 
   def unchanged?(lockfile, advisory_db_commit)
     lockfile[:sha] == @repository.lockfile_sha && @repository.locked_versions.present? &&
-      @repository.last_scan["advisory_db_commit"] == advisory_db_commit
+      @repository.last_scan["advisory_db_commit"] == advisory_db_commit &&
+      @repository.last_scan["github_advisories_changed_at"] == github_advisories_changed_at
+  end
+
+  def github_advisories_changed_at
+    Setting.current.github_advisories_changed_at&.iso8601(6)
   end
 
   def record(results)
@@ -61,7 +66,9 @@ class RepositoryScan < ApplicationService
       finding = @repository.findings.find_or_initialize_by(advisory:)
       locked_version = result.gem.version.to_s
       if finding.new_record? || finding.resolved?
-        finding.detect!(locked_version, at: now, baseline: @baseline)
+        # GitHub's initial backlog isn't response speed either.
+        backlog = @baseline || (advisory.baseline? && advisory.rubysec_seen_at.nil?)
+        finding.detect!(locked_version, at: now, baseline: backlog)
         detected += 1
       else
         finding.update!(locked_version:)

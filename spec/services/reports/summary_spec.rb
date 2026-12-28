@@ -71,11 +71,11 @@ RSpec.describe Reports::Summary do
       expect(report[:exposure][:detected_to_pr]).to include(count: 1)
     end
 
-    it "leaves baseline advisories out of the head start" do
+    it "leaves baseline advisories out of the first-source counts" do
       create(:advisory, source_committed_at: now - 2.days, ghsa_reviewed_at: now - 9.days, baseline: true)
       create(:advisory, source_committed_at: now - 1.day, ghsa_reviewed_at: now - 2.days)
 
-      expect(described_class.call(range: "30d", now:)[:head_start]).to include(count: 1, median: -1.day.to_i)
+      expect(described_class.call(range: "30d", now:)[:first_source]).to include(count: 1, github_first: 1)
     end
   end
 
@@ -104,14 +104,15 @@ RSpec.describe Reports::Summary do
     end
   end
 
-  it "reports GitHub's lag behind ruby-advisory-db, negative when GitHub was first" do
+  it "reports which database had each new advisory first" do
     create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: now - 7.days)
     create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: now - 11.days)
-    create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: nil)
+    create(:advisory, source_committed_at: nil, ghsa_reviewed_at: now - 5.days)
+    create(:advisory, source_committed_at: now - 1.day, ghsa_reviewed_at: now - 2.years)
 
-    head_start = described_class.call(range: "30d", now:)[:head_start]
+    first_source = described_class.call(range: "30d", now:)[:first_source]
 
-    expect(head_start).to eq(median: 1.day.to_i, count: 2, ahead: 1, behind: 1)
+    expect(first_source).to eq(count: 3, github_first: 2, rubysec_first: 1, github_only: 1, median_gap: 1.day.to_i)
   end
 
   it "buckets the last 12 weeks for sparklines, oldest first" do

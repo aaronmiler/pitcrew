@@ -23,7 +23,7 @@ class Finding < ApplicationRecord
   # on the repo's first scan, which reports leave out of speed measures.
   def detect!(locked_version, at: Time.current, baseline: false)
     update!(status: "open", locked_version:, detected_at: at, resolved_at: nil, reason: nil, baseline:)
-    record_event!(:detected, at:, locked_version:)
+    record_event!(:detected, at:, locked_version:, sources: advisory.sources)
   end
 
   # Gone from the lockfile.

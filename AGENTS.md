@@ -1,7 +1,7 @@
 # Pitcrew
 
 Keeps Ruby dependencies free of known CVEs so `bundle audit` never blocks a deploy.
-Polls ruby-advisory-db, scans selected GitHub repos, makes the smallest lockfile change
+Polls ruby-advisory-db and GitHub's advisory database, scans selected GitHub repos, makes the smallest lockfile change
 that clears each advisory, and opens one PR per repo. Replaces Dependabot.
 
 `PLAN.md` holds the design, the decisions, and the milestone checklist. It's local only
@@ -33,7 +33,9 @@ rules there, not here.
   before deciding to update it or open a new one; the DB copy can be stale.
 - Pitcrew only creates, pushes to, or deletes its own branches: `pitcrew` plus one of
   `/ . - _` (`FixPullRequest::BRANCH_PATTERN`; the separator for new ones is a `Setting`).
-- ruby-advisory-db is the detection source of truth; the `advisories` table indexes it.
+- Two detection sources, merged into `advisories`: ruby-advisory-db and GitHub's advisory
+  database (reviewed rubygems entries). Where ruby-advisory-db has an advisory, its version
+  ranges decide (they're what `bundle audit` uses); GitHub's ranges apply only until then.
 - Gem source credentials live encrypted in the DB and reach the resolver per request as
   `BUNDLE_<HOST>` env. Never write them to a clone or a log.
 - `finding_events` is append-only. Value reporting is built on it. Finding status changes
