@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_180000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "baseline", default: false, null: false
+    t.datetime "held_until"
     t.index ["advisory_id"], name: "index_findings_on_advisory_id"
     t.index ["fix_pull_request_id"], name: "index_findings_on_fix_pull_request_id"
     t.index ["repository_id", "advisory_id"], name: "index_findings_on_repository_id_and_advisory_id", unique: true
@@ -269,6 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_180000) do
     t.datetime "advisory_db_checked_at"
     t.datetime "github_advisories_synced_at"
     t.datetime "github_advisories_changed_at"
+    t.integer "cooldown_days", default: 5, null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 

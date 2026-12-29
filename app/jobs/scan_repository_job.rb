@@ -25,16 +25,20 @@ class ScanRepositoryJob < ApplicationJob
 
   private
 
-  # Fix when there are open findings, or a changed lockfile leaves a kept-current gem behind
+  # Fix when there are open findings that aren't held, when a hold expired, or a changed lockfile leaves a kept-current gem behind
   # (new releases are GemReleasesJob's trigger). With an open PR, also refresh it when the
   # default branch's lockfile changed (forced: merge the default branch in so the PR stays
   # current) or something resolved (the PR may have nothing left and should close).
   def enqueue_fix(repository, result)
-    return if result.key?(:skipped)
+    # An expired cooldown is a reason to fix even when nothing else changed.
+    if result.key?(:skipped)
+      FixRepositoryJob.perform_later(repository.id) if repository.findings.hold_expired.exists?
+      return
+    end
 
     pr_open = repository.open_fix_pull_request.present?
     changed = result[:lockfile_changed]
-    return unless repository.findings.open.exists? ||
+    return unless repository.findings.actionable.exists? ||
                   (changed && repository.behind_gems.any?) ||
                   (pr_open && (changed || result[:resolved].to_i.positive?))
 

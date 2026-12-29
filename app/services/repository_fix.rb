@@ -29,7 +29,7 @@ class RepositoryFix < ApplicationService
       close_pull_request if @pull_request
       return { result: "nothing to fix" }
     end
-    return { result: "up to date" } if @pull_request && !force && !findings.open.exists?
+    return { result: "up to date" } if @pull_request && !force && !findings.actionable.exists?
 
     with_checkout do |dir, base|
       ruby_minor = checkout_ruby_minor(dir)
@@ -37,7 +37,7 @@ class RepositoryFix < ApplicationService
         fix(dir, base, ruby_minor)
       else
         reason = "No resolver for Ruby #{ruby_minor || '(unknown)'}. Add a sidecar for it."
-        findings.open.each { it.flag!(reason) }
+        findings.actionable.each { it.flag!(reason) }
         { result: "no resolver" }
       end
     end
@@ -95,20 +95,24 @@ class RepositoryFix < ApplicationService
     ignore = ignore_list(dir)
     # needs_attention findings are left alone too, so declining a PR (closing it) sticks.
     resolve_ignore = ignore + findings.needs_attention.includes(:advisory).map { it.advisory.identifier }
-    updated = Fix::Resolve.call(
-      repository: @repository, dir:, ruby_minor:, ignore: resolve_ignore, behind: @behind, token: base[:token]
+    resolution = Fix::Resolve.call(
+      repository: @repository, dir:, ruby_minor:, findings: candidates.to_a, ignore: resolve_ignore,
+      behind: @behind, token: base[:token]
     )
     ensure_only_lockfile_changed!(dir)
+    updated = resolution.lockfile
+    resolution.held.each { it.finding.hold!(it.until_time) }
+    held = resolution.held.map(&:finding)
 
     outcome = Fix::Analyze.call(
-      candidates: candidates.to_a, findings: findings.includes(:advisory).to_a,
+      candidates: candidates.to_a - held, findings: findings.includes(:advisory).to_a - held,
       still_flagged: Lockfile::Audit.call(content: updated, ignore:),
       default_lockfile: @pull_request ? Github::RepoFile.call(repository: @repository, path: "Gemfile.lock")[:content] : original,
       original:, updated:, behind: @behind, pull_request: @pull_request
     )
     if outcome.empty?(new_pr: @pull_request.nil?)
       flag(outcome.blocked)
-      return { result: "nothing resolvable", blocked: outcome.blocked.size }
+      return { result: held.any? && outcome.blocked.empty? ? "held" : "nothing resolvable", blocked: outcome.blocked.size }
     end
 
     publish(outcome, updated, base)
@@ -117,7 +121,7 @@ class RepositoryFix < ApplicationService
   def publish(outcome, updated, base)
     content = PullRequestContent.new(
       repository: @repository, fixed: outcome.fixed_gems, companion: outcome.companion,
-      blocked: outcome.blocked + already_flagged, kept_current: outcome.kept
+      blocked: outcome.blocked + already_flagged, kept_current: outcome.kept, released: release_dates(outcome.fixed_gems)
     )
     kind = @pull_request ? "pr_updated" : "pr_opened"
     branch = @pull_request&.branch || FixPullRequest.branch_name(repository: @repository)
@@ -142,6 +146,11 @@ class RepositoryFix < ApplicationService
 
     record(outcome, kind)
     { result: kind, pr: @pull_request.number, fixed: outcome.fixed.size, bumped: outcome.bumps.size, blocked: outcome.blocked.size }
+  end
+
+  # { gem => when the version the PR moves it to was released }
+  def release_dates(fixed_gems)
+    fixed_gems.to_h { [it.name, RubygemsReleases.call(name: it.name)[it.to]] }.compact
   end
 
   def record(outcome, kind)

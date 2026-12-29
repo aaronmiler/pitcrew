@@ -19,6 +19,7 @@ export interface Settings {
   manualFixMinutesHigh: number
   branchSeparator: string
   branchSeparators: string[]
+  cooldownDays: number
 }
 
 export type FindingStatus = "open" | "in_pr" | "needs_attention" | "resolved"
@@ -57,6 +58,7 @@ export interface Finding {
   lockedVersion: string
   reason: string | null
   detectedAt: string
+  heldUntil: string | null
   resolvedAt: string | null
   pullRequestNumber: number | null
   advisory: Advisory
@@ -209,7 +211,13 @@ export interface Report {
   totals: ReportTotals
   previous: ReportTotals | null
   exposure: Record<
-    "publishedToDetected" | "detectedToPr" | "prToMerged" | "detectedToMerged" | "publishedToMerged",
+    | "publishedToDetected"
+    | "detectedToPr"
+    | "detectedToPrUrgent"
+    | "detectedToPrRoutine"
+    | "prToMerged"
+    | "detectedToMerged"
+    | "publishedToMerged",
     ReportStage
   >
   firstSource: {

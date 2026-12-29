@@ -72,6 +72,7 @@ class RepositoryScan < ApplicationService
         detected += 1
       else
         finding.update!(locked_version:)
+        finding.release! if finding.held_until && !advisory.holdable?
       end
       finding.id
     end.uniq

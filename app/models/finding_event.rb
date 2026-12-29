@@ -6,6 +6,7 @@ class FindingEvent < ApplicationRecord
     detected: "detected",
     pr_opened: "pr_opened",
     pr_updated: "pr_updated",
+    held: "held",
     needs_attention: "needs_attention",
     merged: "merged",
     resolved: "resolved"

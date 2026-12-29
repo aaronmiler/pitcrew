@@ -111,7 +111,7 @@ func (s *Server) resolve(eco Ecosystem, w http.ResponseWriter, r *http.Request) 
 	defer cancel()                                           // runs when this function returns
 
 	path := filepath.Join(s.WorkRoot, req.Dir)
-	env := eco.Env(path)
+	env := eco.Env(req, path)
 	for key, value := range req.Env {
 		env = append(env, key+"="+value)
 	}

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { apiSettings } from "../../lib/routes"
 import type { Settings as ISettings } from "../../types"
 import BranchNames from "./BranchNames"
+import Cooldown from "./Cooldown"
 import Credentials from "./Credentials"
 import KeepCurrent from "./KeepCurrent"
 import PrTitles from "./PrTitles"
@@ -20,6 +21,7 @@ const Settings = () => {
       </header>
       <PrTitles settings={settings} />
       <BranchNames settings={settings} />
+      <Cooldown settings={settings} />
       <KeepCurrent settings={settings} />
       <TimeSaved settings={settings} />
       <Resolvers />

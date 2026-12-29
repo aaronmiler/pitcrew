@@ -13,7 +13,9 @@ opens one PR per repo. It replaces Dependabot for Ruby.
 2. **Repos:** checks each enabled repo's `Gemfile.lock` through the GitHub API and scans it when it changes.
 3. **Fix:** for each vulnerable gem, runs `bundle lock --update <gem> --conservative`
    (`--patch`, then `--minor`) in a resolver sidecar for the repo's Ruby version, and
-   re-audits. Nothing is installed, and the Gemfile is never edited.
+   re-audits. Nothing is installed, and the Gemfile is never edited. Low and medium
+   advisories that only GitHub has wait until the fix release is a few days old
+   (Settings → Cooldown).
 4. **PR:** opens one PR per repo with every fix, or updates the one already open. Anything
    that needs a major bump or a Gemfile change is listed for a human.
 5. **Report:** tracks every finding, PR, and status change, and reports exposure windows

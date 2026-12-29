@@ -58,6 +58,7 @@ module Reports
         {
           repository_id: finding.repository_id,
           merged_at: merge.occurred_at,
+          urgent: finding.advisory.urgent?,
           published_to_detected: published && seconds(published, detected.occurred_at),
           published_to_merged: published && seconds(published, merge.occurred_at),
           detected_to_pr: (seconds(detected.occurred_at, pr.occurred_at) if pr && !backlog),
@@ -89,10 +90,16 @@ module Reports
     end
 
     def exposure(fixes)
-      %i[published_to_detected detected_to_pr pr_to_merged detected_to_merged published_to_merged].index_with do |stage|
-        values = fixes.filter_map { it[stage] }
-        { median: median(values), count: values.size }
-      end
+      stages = %i[published_to_detected detected_to_pr pr_to_merged detected_to_merged published_to_merged]
+        .index_with { stage(fixes, it) }
+      # Low and medium can be held on purpose, so they're also shown apart.
+      urgent, routine = fixes.partition { it[:urgent] }
+      stages.merge(detected_to_pr_urgent: stage(urgent, :detected_to_pr), detected_to_pr_routine: stage(routine, :detected_to_pr))
+    end
+
+    def stage(fixes, name)
+      values = fixes.filter_map { it[name] }
+      { median: median(values), count: values.size }
     end
 
     # Which database had each new advisory first: GitHub by its review date (when Dependabot

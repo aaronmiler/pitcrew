@@ -50,7 +50,7 @@ RSpec.describe PullRequestContent do
   it "lists fixes, lockstep companions and what needs a human" do
     body = content.body
 
-    expect(body).to include("| `rack` | 3.1.0 | 3.1.24 | [CVE-2025-1](https://example.com/1), CVE-2025-2 |")
+    expect(body).to include("| `rack` | 3.1.0 | 3.1.24 | unknown | [CVE-2025-1](https://example.com/1), CVE-2025-2 |")
     expect(body).to include("`actionview` 8.1.3 → 8.1.4.1")
     expect(body).to include("### Needs a manual look")
     expect(body).to include("**`rack-proxy`** 0.8.3: [CVE-2025-3](https://example.com/advisory). " \

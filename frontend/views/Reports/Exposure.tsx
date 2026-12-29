@@ -7,6 +7,8 @@ const Exposure = ({ report }: { report: Report }) => {
   const stages = [
     ["Published → detected", exposure.publishedToDetected, "Advisories published after the repo was added"],
     ["Detected → PR opened", exposure.detectedToPr, null],
+    ["· high and critical", exposure.detectedToPrUrgent, "Includes unrated"],
+    ["· low and medium", exposure.detectedToPrRoutine, "Can be held for a cooldown"],
     ["PR opened → merged", exposure.prToMerged, null],
     ["Detected → merged", exposure.detectedToMerged, null],
     ["Published → merged", exposure.publishedToMerged, "The full exposure window"],

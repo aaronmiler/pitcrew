@@ -25,7 +25,10 @@ RSpec.describe RepositoryFix do
     end
   end
 
+  let(:releases) { {} } # { "1.2.3" => released at }, the same for every gem
+
   before do
+    allow(RubygemsReleases).to receive(:call) { releases }
     allow(Github::InstallationClient).to receive(:call).and_return(client)
     allow(client).to receive_messages(
       create_blob: "blob-sha", create_tree: double(sha: "tree-sha"), create_commit: double(sha: "commit-sha"),
@@ -55,6 +58,58 @@ RSpec.describe RepositoryFix do
 
   def fix(**)
     described_class.call(repository:, **)
+  end
+
+  describe "cooldown" do
+    let(:session) do
+      create(:advisory, :github_only, package_name: "rack-session", criticality: "low", github_ranges: ["< 2.1.1"],
+        patched_versions: [">= 2.1.1"])
+    end
+    let(:resolutions) { { patch: "rack_patch_only" } } # clears rack, never rack-session
+
+    it "resolves a low GitHub-only finding in its own round, under the cooldown and a newer Bundler" do
+      fix
+
+      cooled = resolver_calls.select { it[:env]["BUNDLE_COOLDOWN"] == "5" }
+      expect(cooled.map { it[:env]["BUNDLE_VERSION"] }.uniq).to eq([Fix::Resolve::COOLDOWN_BUNDLER])
+      expect(cooled.flat_map { it[:gems] }).to include("rack-session")
+    end
+
+    context "when only the cooldown stands in the way" do
+      let(:releases) { { "2.1.1" => 1.day.ago } }
+
+      before do
+        allow(Resolver::Client).to receive(:call) do |ruby_minor:, dir:, gems:, level:, env:|
+          resolver_calls << { ruby_minor:, gems:, level:, env: }
+          fixture = env["BUNDLE_COOLDOWN"] == "0" ? "rack_patched" : "rack_patch_only"
+          File.write(File.join(@work, dir, "Gemfile.lock"), fixture_lockfile(fixture))
+          Resolver::Result.new(ok: true, stdout: "", stderr: "")
+        end
+      end
+
+      it "holds it until the release is old enough, and fixes the rest" do
+        expect(fix).to include(result: "pr_opened", fixed: 1, blocked: 0)
+
+        expect(session_finding.reload).to have_attributes(status: "open")
+        expect(session_finding.held_until).to be_within(1.minute).of(4.days.from_now)
+        expect(session_finding.events.map(&:kind)).to eq(["held"])
+        expect(rack_finding.reload.status).to eq("in_pr")
+      end
+    end
+
+    it "doesn't hold what an upgrade without the cooldown can't fix either" do
+      fix
+
+      expect(session_finding.reload).to have_attributes(status: "needs_attention", held_until: nil)
+    end
+
+    it "treats everything alike when the cooldown is off" do
+      Setting.current.update!(cooldown_days: 0)
+
+      fix
+
+      expect(resolver_calls.map { it[:env].keys }.flatten).not_to include("BUNDLE_COOLDOWN")
+    end
   end
 
   describe "opening a PR" do

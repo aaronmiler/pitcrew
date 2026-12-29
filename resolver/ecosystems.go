@@ -6,16 +6,18 @@ import "regexp"
 // input is allowed, and the exact command. Adding one (npm, yarn) means adding an entry
 // to the map below; the server itself doesn't change.
 type Ecosystem struct {
-	Tool        string                     // must exist in the image, or the route is off
-	Manifest    string                     // the checkout must contain this file
-	Runtime     string                     // reported by /health, e.g. "ruby"
-	VersionCmd  []string                   // prints the runtime's version
-	PackageName *regexp.Regexp             // allowed package names
-	EnvKey      *regexp.Regexp             // allowed credential env keys
-	Levels      []string                   // allowed values for "level"
-	Command     func(req Request) []string // the command to run, as argv (no shell)
-	Env         func(path string) []string // extra env for the command, given the checkout path
+	Tool        string                                  // must exist in the image, or the route is off
+	Manifest    string                                  // the checkout must contain this file
+	Runtime     string                                  // reported by /health, e.g. "ruby"
+	VersionCmd  []string                                // prints the runtime's version
+	PackageName *regexp.Regexp                          // allowed package names
+	EnvKey      *regexp.Regexp                          // allowed credential env keys
+	Levels      []string                                // allowed values for "level"
+	Command     func(req Request) []string              // the command to run, as argv (no shell)
+	Env         func(req Request, path string) []string // extra env for the command
 }
+
+const cooldownGemDir = "/opt/cooldown-bundler"
 
 var ecosystems = map[string]Ecosystem{
 	"bundler": {
@@ -36,8 +38,14 @@ var ecosystems = map[string]Ecosystem{
 			}
 			return cmd
 		},
-		Env: func(path string) []string {
-			return []string{"BUNDLE_GEMFILE=" + path + "/Gemfile"}
+		Env: func(req Request, path string) []string {
+			env := []string{"BUNDLE_GEMFILE=" + path + "/Gemfile"}
+			// Asking for a Bundler version makes the newer one visible (see Dockerfile.resolver).
+			// The trailing ":" keeps RubyGems' default paths.
+			if req.Env["BUNDLE_VERSION"] != "" {
+				env = append(env, "GEM_PATH="+cooldownGemDir+":")
+			}
+			return env
 		},
 	},
 }
