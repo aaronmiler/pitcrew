@@ -23,7 +23,8 @@ class FixPullRequest < ApplicationRecord
     taken = repository.fix_pull_requests.where("branch LIKE ?", "#{sanitize_sql_like(base)}%").pluck(:branch)
     return base unless taken.include?(base)
 
-    (2..).lazy.map { "#{base}-#{it}" }.find { !taken.include?(it) }
+    suffix = (2..).find { !taken.include?("#{base}-#{it}") }
+    "#{base}-#{suffix}"
   end
 
   private

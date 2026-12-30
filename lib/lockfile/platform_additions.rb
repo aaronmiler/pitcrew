@@ -21,26 +21,34 @@ module Lockfile
 
     private
 
-    # [name, platform] pairs new to a gem that still has every platform it had before. A gem
-    # that swapped platforms is left as the resolver wrote it.
+    # Specs new to a gem that still has every platform it had before. A gem that swapped
+    # platforms is left as the resolver wrote it.
     def added_variants
-      had = specs(@before).group_by(&:first)
-      specs(@after).group_by(&:first).flat_map do |name, variants|
-        next [] unless had[name] && (had[name].map(&:last) - variants.map(&:last)).empty?
+      had = specs(@before).group_by { |name, _platform| name }
+      specs(@after).group_by { |name, _platform| name }.flat_map do |name, variants|
+        next [] unless had[name]
 
-        variants.map(&:last).difference(had[name].map(&:last)).map { [name, it] }
+        old_platforms = had[name].map { |_name, platform| platform }
+        new_platforms = variants.map { |_name, platform| platform }
+        next [] unless (old_platforms - new_platforms).empty?
+
+        variants - had[name]
       end
     end
 
     # Gems the resolve introduced that nothing left depends on.
     def orphans(dropped)
-      known = specs(@before).map(&:first)
+      known = specs(@before).map { |name, _platform| name }
       needed = dependencies(without(dropped))
-      specs(@after).reject { |name, _| known.include?(name) || needed.include?(name) }
+      specs(@after).reject { |name, _platform| known.include?(name) || needed.include?(name) }
     end
 
+    # [name, platform] pairs; platform is nil for the generic platform.
     def specs(content)
-      content.lines.filter_map { |line| (match = line.match(SPEC)) && [match[1], match[3]] }
+      content.lines.filter_map do |line|
+        match = line.match(SPEC)
+        [match[1], match[3]] if match
+      end
     end
 
     def dependencies(content)

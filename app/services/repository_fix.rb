@@ -71,7 +71,7 @@ class RepositoryFix < ApplicationService
       base = Github::Checkout.call(repository: @repository, dir: dir.to_s, branch: @pull_request.branch)
       # Seen: this head (people's pushes, our merge of the default branch) is now Pitcrew's
       # starting point, so the PR poll shouldn't treat it as someone else's push.
-      @pull_request.update!(head_sha: base[:head])
+      @pull_request.update!(head_sha: base.head)
     else
       base = Github::Checkout.call(repository: @repository, dir: dir.to_s)
     end
@@ -97,7 +97,7 @@ class RepositoryFix < ApplicationService
     resolve_ignore = ignore + findings.needs_attention.includes(:advisory).map { it.advisory.identifier }
     resolution = Fix::Resolve.call(
       repository: @repository, dir:, ruby_minor:, findings: candidates.to_a, ignore: resolve_ignore,
-      behind: @behind, token: base[:token]
+      behind: @behind, token: base.token
     )
     ensure_only_lockfile_changed!(dir)
     updated = resolution.lockfile
@@ -107,7 +107,7 @@ class RepositoryFix < ApplicationService
     outcome = Fix::Analyze.call(
       candidates: candidates.to_a - held, findings: findings.includes(:advisory).to_a - held,
       still_flagged: Lockfile::Audit.call(content: updated, ignore:),
-      default_lockfile: @pull_request ? Github::RepoFile.call(repository: @repository, path: "Gemfile.lock")[:content] : original,
+      default_lockfile: @pull_request ? Github::RepoFile.call(repository: @repository, path: "Gemfile.lock").content : original,
       original:, updated:, behind: @behind, pull_request: @pull_request
     )
     if outcome.empty?(new_pr: @pull_request.nil?)

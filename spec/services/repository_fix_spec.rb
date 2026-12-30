@@ -45,7 +45,8 @@ RSpec.describe RepositoryFix do
       git(dir, "init", "--quiet")
       git(dir, "add", ".")
       git(dir, "commit", "--quiet", "-m", "base")
-      branch ? { head: "pr-head", tree: "pr-tree", token: "ghs_token" } : { head: "default-head", tree: "default-tree", token: "ghs_token" }
+      prefix = branch ? "pr" : "default"
+      Github::WorkingCopy.new(head: "#{prefix}-head", tree: "#{prefix}-tree", token: "ghs_token")
     end
 
     allow(Resolver::Client).to receive(:call) do |ruby_minor:, dir:, gems:, level:, env:|
@@ -247,7 +248,7 @@ RSpec.describe RepositoryFix do
       allow(client).to receive(:pull_request).and_return(github_pull_request)
       allow(client).to receive(:compare).and_return(double(status: "behind", files: [])) # has the default branch
       allow(client).to receive(:merge)
-      allow(Github::RepoFile).to receive(:call).and_return(sha: "lock-sha", content: fixture_lockfile(base_lockfile))
+      allow(Github::RepoFile).to receive(:call).and_return(Github::FileContent.new(sha: "lock-sha", content: fixture_lockfile(base_lockfile)))
     end
 
     it "adds new findings on top of the PR branch, so what's on it carries forward" do
@@ -410,7 +411,7 @@ RSpec.describe RepositoryFix do
         create(:gem_bump, repository:, fix_pull_request: pull_request, gem_name: "brakeman", to_version: "8.1.1")
         allow(client).to receive(:pull_request).and_return(github_pull_request(head: "their-head"))
         allow(client).to receive(:compare).and_return(double(status: "behind", files: []))
-        allow(Github::RepoFile).to receive(:call).and_return(sha: "lock-sha", content: fixture_lockfile(base_lockfile))
+        allow(Github::RepoFile).to receive(:call).and_return(Github::FileContent.new(sha: "lock-sha", content: fixture_lockfile(base_lockfile)))
       end
 
       it "bumps it again and says so, judging by the branch rather than the DB" do

@@ -8,13 +8,17 @@ class FixRepositoryJob < ApplicationJob
     repository = Repository.enabled.find_by(id: repository_id)
     return unless repository
 
-    result = begin
-      RepositoryFix.call(repository:, force:)
-    rescue StandardError => e
-      repository.record_error!("fix", e)
-      raise
-    end
+    result = fix(repository, force:)
     repository.clear_error!("fix")
     Rails.logger.info("[FixRepositoryJob] #{repository.full_name}: #{result}")
+  end
+
+  private
+
+  def fix(repository, force:)
+    RepositoryFix.call(repository:, force:)
+  rescue StandardError => e
+    repository.record_error!("fix", e)
+    raise
   end
 end

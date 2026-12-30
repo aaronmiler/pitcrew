@@ -51,21 +51,28 @@ module Reports
         next unless detected
 
         pr = history.find { (it.pr_opened? || it.pr_updated?) && it.occurred_at >= detected.occurred_at }
-        published_on = finding.advisory.published_on
-        published = published_on.in_time_zone if published_on && published_on > finding.repository.created_at.to_date
+        published = published_since_watching(finding)
         # A first-scan backlog isn't response speed: its detection-relative stages stay out.
-        backlog = finding.baseline?
+        response_started = detected.occurred_at unless finding.baseline?
         {
           repository_id: finding.repository_id,
           merged_at: merge.occurred_at,
           urgent: finding.advisory.urgent?,
-          published_to_detected: published && seconds(published, detected.occurred_at),
-          published_to_merged: published && seconds(published, merge.occurred_at),
-          detected_to_pr: (seconds(detected.occurred_at, pr.occurred_at) if pr && !backlog),
-          pr_to_merged: pr && seconds(pr.occurred_at, merge.occurred_at),
-          detected_to_merged: (seconds(detected.occurred_at, merge.occurred_at) unless backlog)
+          published_to_detected: seconds(published, detected.occurred_at),
+          published_to_merged: seconds(published, merge.occurred_at),
+          detected_to_pr: seconds(response_started, pr&.occurred_at),
+          pr_to_merged: seconds(pr&.occurred_at, merge.occurred_at),
+          detected_to_merged: seconds(response_started, merge.occurred_at)
         }
       end
+    end
+
+    # When the advisory was published, if that was after Pitcrew started watching the repo.
+    def published_since_watching(finding)
+      published_on = finding.advisory.published_on
+      return unless published_on && published_on > finding.repository.created_at.to_date
+
+      published_on.in_time_zone
     end
 
     # A finding merged in the period was auto-fixed; one flagged and not merged in the same
@@ -144,6 +151,8 @@ module Reports
     end
 
     def seconds(from, to)
+      return unless from && to
+
       (to - from).round
     end
 

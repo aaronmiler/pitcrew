@@ -8,9 +8,8 @@ class RubygemsReleases < ApplicationService
     return {} if response.is_a?(HTTPX::ErrorResponse) || response.status != 200
 
     # One entry per platform: a version is as old as its first one.
-    JSON.parse(response.body.to_s).each_with_object({}) do |release, found|
-      released_at = Time.iso8601(release["created_at"])
-      found[release["number"]] = [found[release["number"]], released_at].compact.min
+    JSON.parse(response.body.to_s).group_by { it["number"] }.transform_values do |platforms|
+      platforms.map { Time.iso8601(it["created_at"]) }.min
     end
   end
 end

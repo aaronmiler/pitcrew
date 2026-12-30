@@ -115,12 +115,22 @@ module Fix
     # When the nearest safe release turns old enough. Unknown, or already past: look again
     # tomorrow.
     def cooled_at(finding)
+      tomorrow = 1.day.from_now
+      safe = nearest_safe_version(finding)
+      return tomorrow unless safe
+
+      released_at = releases(finding.advisory.package_name)[safe.to_s]
+      return tomorrow unless released_at
+
+      cooled = released_at + @days.days
+      cooled.future? ? cooled : tomorrow
+    end
+
+    def nearest_safe_version(finding)
       ranges = finding.advisory.github_ranges.map { Gem::Requirement.new(it.split(",").map(&:strip)) }
       locked = Gem::Version.new(finding.locked_version)
-      safe = releases(finding.advisory.package_name).keys.map { Gem::Version.new(it) }
+      releases(finding.advisory.package_name).keys.map { Gem::Version.new(it) }
         .select { |version| !version.prerelease? && version > locked && ranges.none? { it.satisfied_by?(version) } }.min
-      cooled = safe && releases(finding.advisory.package_name)[safe.to_s]&.then { it + @days.days }
-      cooled&.future? ? cooled : 1.day.from_now
     end
 
     def releases(name)
@@ -141,7 +151,7 @@ module Fix
 
     # Gem source credentials, plus the installation token for private github: gem sources.
     def credentials(token)
-      env = GemSourceCredential.all.map(&:to_env).reduce({}, :merge)
+      env = GemSourceCredential.all.to_h { [it.env_key, it.secret] }
       env["BUNDLE_GITHUB__COM"] ||= "x-access-token:#{token}"
       env
     end

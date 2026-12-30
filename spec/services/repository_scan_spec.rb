@@ -8,8 +8,8 @@ RSpec.describe RepositoryScan do
   end
   let(:files) do
     {
-      "Gemfile.lock" => { sha: "sha-1", content: fixture_lockfile("rack_vulnerable") },
-      ".ruby-version" => { sha: "rv", content: "3.4.9\n" }
+      "Gemfile.lock" => Github::FileContent.new(sha: "sha-1", content: fixture_lockfile("rack_vulnerable")),
+      ".ruby-version" => Github::FileContent.new(sha: "rv", content: "3.4.9\n")
     }
   end
 
@@ -69,7 +69,7 @@ RSpec.describe RepositoryScan do
 
   it "records what the scan checked" do
     Setting.current.update_columns(advisory_db_commit: "db-1")
-    files["config/bundler-audit.yml"] = { sha: "c", content: "ignore:\n  - CVE-2099-0001\n" }
+    files["config/bundler-audit.yml"] = Github::FileContent.new(sha: "c", content: "ignore:\n  - CVE-2099-0001\n")
 
     described_class.call(repository:)
 
@@ -113,7 +113,7 @@ RSpec.describe RepositoryScan do
 
   it "resolves findings once the lockfile is patched" do
     described_class.call(repository:)
-    files["Gemfile.lock"] = { sha: "sha-2", content: fixture_lockfile("rack_patched") }
+    files["Gemfile.lock"] = Github::FileContent.new(sha: "sha-2", content: fixture_lockfile("rack_patched"))
 
     result = described_class.call(repository: repository.reload)
 
@@ -124,9 +124,9 @@ RSpec.describe RepositoryScan do
 
   it "re-opens a finding if the vulnerable version comes back" do
     described_class.call(repository:)
-    files["Gemfile.lock"] = { sha: "sha-2", content: fixture_lockfile("rack_patched") }
+    files["Gemfile.lock"] = Github::FileContent.new(sha: "sha-2", content: fixture_lockfile("rack_patched"))
     described_class.call(repository: repository.reload)
-    files["Gemfile.lock"] = { sha: "sha-3", content: fixture_lockfile("rack_vulnerable") }
+    files["Gemfile.lock"] = Github::FileContent.new(sha: "sha-3", content: fixture_lockfile("rack_vulnerable"))
 
     described_class.call(repository: repository.reload)
 
@@ -136,7 +136,7 @@ RSpec.describe RepositoryScan do
   end
 
   it "honors the repo's bundler-audit ignore list" do
-    files["config/bundler-audit.yml"] = { sha: "c", content: "ignore:\n  - CVE-2025-46336\n" }
+    files["config/bundler-audit.yml"] = Github::FileContent.new(sha: "c", content: "ignore:\n  - CVE-2025-46336\n")
 
     described_class.call(repository:)
 

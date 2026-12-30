@@ -24,7 +24,7 @@ class Repository < ApplicationRecord
   end
 
   def supported_ecosystems
-    (ecosystems || []) & SUPPORTED_ECOSYSTEMS
+    Array(ecosystems) & SUPPORTED_ECOSYSTEMS
   end
 
   # The scan/fix jobs record failures here so the UI can show them. Messages can be long
