@@ -6,8 +6,9 @@ class GithubAdvisorySyncJob < ApplicationJob
   def perform
     setting = Setting.current
     started_at = Time.current
-    since = setting.github_advisories_synced_at
-    changed = GithubAdvisoryImport.call(records: Github::Advisories.call(since: since && (since - OVERLAP)), baseline: since.nil?)
+    last_synced_at = setting.github_advisories_synced_at
+    records = Github::Advisories.call(since: last_synced_at&.ago(OVERLAP))
+    changed = GithubAdvisoryImport.call(records:, baseline: last_synced_at.nil?)
 
     setting.update_columns(github_advisories_synced_at: started_at)
     return unless changed
