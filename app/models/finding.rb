@@ -39,23 +39,26 @@ class Finding < ApplicationRecord
   # Carried by a Pitcrew PR (kind: :pr_opened or :pr_updated). The event is only for a
   # finding new to this PR; re-publishing the same PR doesn't repeat it.
   def move_to_pr!(pull_request, kind, at: Time.current)
-    newly = !in_pr? || fix_pull_request_id != pull_request.id
-    update!(status: "in_pr", fix_pull_request: pull_request, reason: nil, held_until: nil)
-    record_event!(kind, at:, pr: pull_request.number) if newly
+    transaction do
+      record_event!(kind, at:, pr: pull_request.number) if !in_pr? || fix_pull_request_id != pull_request.id
+      update!(status: "in_pr", fix_pull_request: pull_request, reason: nil, held_until: nil)
+    end
   end
 
   # Needs a human. The reason always updates; the event is only for the change of status.
   def flag!(reason, at: Time.current, **metadata)
-    changed = !needs_attention?
-    update!(status: "needs_attention", reason:, held_until: nil)
-    record_event!(:needs_attention, at:, reason:, **metadata) if changed
+    transaction do
+      record_event!(:needs_attention, at:, reason:, **metadata) unless needs_attention?
+      update!(status: "needs_attention", reason:, held_until: nil)
+    end
   end
 
   # Fixable, but the release is too new. Stays open; the event is only for the first hold.
   def hold!(until_time, at: Time.current)
-    newly = held_until.nil?
-    update!(held_until: until_time)
-    record_event!(:held, at:, until: until_time.iso8601) if newly
+    transaction do
+      record_event!(:held, at:, until: until_time.iso8601) if held_until.nil?
+      update!(held_until: until_time)
+    end
   end
 
   # No longer a reason to wait (ruby-advisory-db listed it, or it was rated higher).

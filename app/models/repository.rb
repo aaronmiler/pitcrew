@@ -1,4 +1,11 @@
 class Repository < ApplicationRecord
+  ERROR_SOURCES = %w[scan fix].freeze
+  # Ecosystems Pitcrew can fix. Others are detected (Github::DetectRepoFiles) and shown only.
+  SUPPORTED_ECOSYSTEMS = %w[bundler].freeze
+  RUBY_VERSION_FORMAT = /\A(ruby-)?\d+\.\d+(\.\d+)?([.-]?\w+)?\z/
+  # Ecosystems that run on Ruby, for picking which repos need a Ruby resolver.
+  RUBY_ECOSYSTEMS = %w[bundler].freeze
+
   has_many :findings, dependent: :destroy
   has_many :fix_pull_requests, dependent: :destroy
   has_one :open_fix_pull_request, -> { open }, class_name: "FixPullRequest"
@@ -10,14 +17,6 @@ class Repository < ApplicationRecord
   validates :ruby_minor, format: { with: /\A\d+\.\d+\z/ }, allow_nil: true
 
   scope :enabled, -> { where(enabled: true) }
-
-  ERROR_SOURCES = %w[scan fix].freeze
-  # Ecosystems Pitcrew can fix. Others are detected (Github::DetectRepoFiles) and shown only.
-  SUPPORTED_ECOSYSTEMS = %w[bundler].freeze
-  RUBY_VERSION_FORMAT = /\A(ruby-)?\d+\.\d+(\.\d+)?([.-]?\w+)?\z/
-
-  # Ecosystems that run on Ruby, for picking which repos need a Ruby resolver.
-  RUBY_ECOSYSTEMS = %w[bundler].freeze
 
   # Merges a runtime's version into runtimes; nil removes it (the file went away).
   def with_runtime(runtime, version)

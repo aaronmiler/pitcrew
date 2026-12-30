@@ -1,4 +1,6 @@
 class Advisory < ApplicationRecord
+  SEVERITIES = %w[none low medium high critical].freeze
+
   has_many :findings, dependent: :restrict_with_exception
 
   enum :ecosystem, { rubygems: "rubygems", npm: "npm" }, validate: true
@@ -15,8 +17,6 @@ class Advisory < ApplicationRecord
   def sources
     { "ruby-advisory-db" => rubysec_seen_at, "github" => github_seen_at }.compact.keys
   end
-
-  SEVERITIES = %w[none low medium high critical].freeze
 
   # The higher of the two sources'; nil when neither rates it.
   def severity
