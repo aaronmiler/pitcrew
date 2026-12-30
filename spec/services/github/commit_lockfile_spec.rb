@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Github::CommitLockfile do
   let(:repository) { build(:repository, full_name: "aaronmiler/app") }
   let(:client) { double("octokit") }
-  let(:base) { { head: "base-head", tree: "base-tree" } }
+  let(:base) { Github::WorkingCopy.new(head: "base-head", tree: "base-tree", token: "ghs_token") }
 
   before do
     allow(client).to receive_messages(

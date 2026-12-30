@@ -13,10 +13,10 @@ module Github
 
       repo = repository.full_name
       blob = client.create_blob(repo, lockfile, "utf-8")
-      tree = client.create_tree(repo, [{ path: "Gemfile.lock", mode: "100644", type: "blob", sha: blob }], base_tree: base[:tree])
-      return if !new_branch && tree.sha == base[:tree]
+      tree = client.create_tree(repo, [{ path: "Gemfile.lock", mode: "100644", type: "blob", sha: blob }], base_tree: base.tree)
+      return if !new_branch && tree.sha == base.tree
 
-      commit = client.create_commit(repo, message, tree.sha, [base[:head]])
+      commit = client.create_commit(repo, message, tree.sha, [base.head])
       if new_branch
         client.create_ref(repo, "heads/#{branch}", commit.sha)
       else

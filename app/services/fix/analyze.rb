@@ -24,7 +24,7 @@ module Fix
         fixed:, blocked:, kept:, fixed_gems:,
         companion: companion(fixed_gems, kept),
         lockfile_changed: updated != original,
-        update_message: (update_message(fixed, kept, pull_request) if pull_request)
+        update_message: update_message(fixed, kept, pull_request)
       )
     end
 
@@ -33,6 +33,8 @@ module Fix
     # What an update adds, judged against the branch's own lockfile, not the DB: people can
     # push to the branch (a rollback can undo a bump Pitcrew recorded).
     def update_message(fixed, kept, pull_request)
+      return unless pull_request
+
       added = fixed.reject { it.in_pr? && it.fix_pull_request_id == pull_request.id }
       branch = Lockfile::Versions.new(@original).versions
       new_bumps = kept.select(&:bumped?).filter_map do |gem|

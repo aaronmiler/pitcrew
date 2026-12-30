@@ -21,11 +21,11 @@ RSpec.describe GemSourceCredential, type: :model do
       .to eq("rubygems.pkg.github.com")
   end
 
-  describe "#to_env" do
+  describe "#env_key" do
     it "uses Bundler's env key format for dots" do
       credential = build(:gem_source_credential, host: "rubygems.pkg.github.com", secret: "s")
 
-      expect(credential.to_env).to eq("BUNDLE_RUBYGEMS__PKG__GITHUB__COM" => "s")
+      expect(credential.env_key).to eq("BUNDLE_RUBYGEMS__PKG__GITHUB__COM")
     end
 
     it "uses Bundler's env key format for dashes" do

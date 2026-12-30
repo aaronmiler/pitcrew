@@ -24,7 +24,7 @@ module Reports
         totals: totals(rows, fixes),
         previous: length && previous_totals((now - (2 * length))...(now - length)),
         exposure: exposure(fixes),
-        head_start: head_start(window),
+        first_source: first_source(window),
         trend: trend(now),
         repos: repos(rows, fixes)
       }
@@ -51,18 +51,28 @@ module Reports
         next unless detected
 
         pr = history.find { (it.pr_opened? || it.pr_updated?) && it.occurred_at >= detected.occurred_at }
-        published_on = finding.advisory.published_on
-        published = published_on.in_time_zone if published_on && published_on > finding.repository.created_at.to_date
+        published = published_since_watching(finding)
+        # A first-scan backlog isn't response speed: its detection-relative stages stay out.
+        response_started = detected.occurred_at unless finding.baseline?
         {
           repository_id: finding.repository_id,
           merged_at: merge.occurred_at,
-          published_to_detected: published && seconds(published, detected.occurred_at),
-          published_to_merged: published && seconds(published, merge.occurred_at),
-          detected_to_pr: pr && seconds(detected.occurred_at, pr.occurred_at),
-          pr_to_merged: pr && seconds(pr.occurred_at, merge.occurred_at),
-          detected_to_merged: seconds(detected.occurred_at, merge.occurred_at)
+          urgent: finding.advisory.urgent?,
+          published_to_detected: seconds(published, detected.occurred_at),
+          published_to_merged: seconds(published, merge.occurred_at),
+          detected_to_pr: seconds(response_started, pr&.occurred_at),
+          pr_to_merged: seconds(pr&.occurred_at, merge.occurred_at),
+          detected_to_merged: seconds(response_started, merge.occurred_at)
         }
       end
+    end
+
+    # When the advisory was published, if that was after Pitcrew started watching the repo.
+    def published_since_watching(finding)
+      published_on = finding.advisory.published_on
+      return unless published_on && published_on > finding.repository.created_at.to_date
+
+      published_on.in_time_zone
     end
 
     # A finding merged in the period was auto-fixed; one flagged and not merged in the same
@@ -87,19 +97,33 @@ module Reports
     end
 
     def exposure(fixes)
-      %i[published_to_detected detected_to_pr pr_to_merged detected_to_merged published_to_merged].index_with do |stage|
-        values = fixes.filter_map { it[stage] }
-        { median: median(values), count: values.size }
-      end
+      stages = %i[published_to_detected detected_to_pr pr_to_merged detected_to_merged published_to_merged]
+        .index_with { stage(fixes, it) }
+      # Low and medium can be held on purpose, so they're also shown apart.
+      urgent, routine = fixes.partition { it[:urgent] }
+      stages.merge(detected_to_pr_urgent: stage(urgent, :detected_to_pr), detected_to_pr_routine: stage(routine, :detected_to_pr))
     end
 
-    # How long after ruby-advisory-db had an advisory GitHub reviewed it (when Dependabot
-    # would have known). Negative when GitHub was first; shown as is. Only advisories new
-    # since the first import have GitHub dates.
-    def head_start(window)
-      leads = Advisory.where(source_committed_at: window).where.not(ghsa_reviewed_at: nil)
-        .pluck(:source_committed_at, :ghsa_reviewed_at).map { |ours, github| seconds(ours, github) }
-      { median: median(leads), count: leads.size, ahead: leads.count(&:positive?), behind: leads.count(&:negative?) }
+    def stage(fixes, name)
+      values = fixes.filter_map { it[name] }
+      { median: median(values), count: values.size }
+    end
+
+    # Which database had each new advisory first: GitHub by its review date (when Dependabot
+    # would have known), ruby-advisory-db by its commit. Baseline (initial import) advisories
+    # are left out.
+    def first_source(window)
+      dates = Advisory.where(baseline: false)
+        .where(source_committed_at: window).or(Advisory.where(baseline: false, ghsa_reviewed_at: window))
+        .pluck(:source_committed_at, :ghsa_reviewed_at)
+        .select { |pair| window.cover?(pair.compact.min) }
+      both = dates.select { |ours, github| ours && github }
+      github_only = dates.count { |ours, _| ours.nil? }
+      github_first = github_only + both.count { |ours, github| github < ours }
+      {
+        count: dates.size, github_first:, rubysec_first: dates.size - github_first, github_only:,
+        median_gap: median(both.map { |ours, github| seconds(ours, github) })
+      }
     end
 
     # Weekly totals (weeks start Monday), oldest first.
@@ -127,6 +151,8 @@ module Reports
     end
 
     def seconds(from, to)
+      return unless from && to
+
       (to - from).round
     end
 

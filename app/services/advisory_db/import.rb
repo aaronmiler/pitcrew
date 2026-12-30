@@ -9,6 +9,7 @@ module AdvisoryDb
       files = changed_files(before, after)
       return [] if files.empty?
 
+      @baseline = before.nil? # a fresh clone: everything in it is backlog, not a detection
       @added_at = first_commit_times
       files.filter_map { |relative| import(relative) }
     end
@@ -35,12 +36,11 @@ module AdvisoryDb
     # Returns the advisory's id if this run created it.
     def import(relative)
       parsed = Bundler::Audit::Advisory.load(@path.join(relative).to_s)
-      record = Advisory.find_or_initialize_by(
-        ecosystem: "rubygems", package_name: relative.split("/")[1], source_id: parsed.id
-      )
+      record = find_or_initialize(parsed, relative.split("/")[1])
       created = record.new_record?
 
       record.assign_attributes(
+        source_id: parsed.id,
         cve: prefixed("CVE", parsed.cve),
         ghsa: prefixed("GHSA", parsed.ghsa),
         title: parsed.title,
@@ -52,11 +52,22 @@ module AdvisoryDb
         source_committed_at: @added_at[relative] || record.source_committed_at
       )
       record.first_seen_at ||= Time.current
+      record.rubysec_seen_at ||= Time.current
+      record.baseline = @baseline if created
       record.save!
       record.id if created
     rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e
       Rails.logger.warn("[AdvisoryDb::Import] skipped #{relative}: #{e.message}")
       nil
+    end
+
+    # GitHub may have had it first, under its GHSA id: take that row over.
+    def find_or_initialize(parsed, package_name)
+      scope = Advisory.where(ecosystem: "rubygems", package_name:)
+      ghsa = prefixed("GHSA", parsed.ghsa)
+      cve = prefixed("CVE", parsed.cve)
+      scope.find_by(source_id: parsed.id) || (ghsa && scope.find_by(ghsa:)) || (cve && scope.find_by(cve:)) ||
+        scope.new(source_id: parsed.id)
     end
 
     def prefixed(prefix, value)

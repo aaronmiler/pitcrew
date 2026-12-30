@@ -9,11 +9,11 @@ module Github
         "git", "clone", "--quiet", "--depth", "1", "--single-branch", "--branch", branch, url, dir,
         env: auth_env(token)
       )
-      {
+      WorkingCopy.new(
         head: Command.run!("git", "rev-parse", "HEAD", chdir: dir),
         tree: Command.run!("git", "rev-parse", "HEAD^{tree}", chdir: dir),
         token:
-      }
+      )
     end
 
     private

@@ -13,12 +13,19 @@ module Users
       @uid = Integer(uid)
       @login = login.to_s.strip
 
-      existing = User.find_by(github_uid: @uid)
-      user = existing ? (existing if still_allowed?(existing)) : (claim_invite || bootstrap || org_member)
-      user&.tap { refresh_profile(it, name:, email:) }
+      user = admit_user
+      refresh_profile(user, name:, email:) if user
+      user
     end
 
     private
+
+    def admit_user
+      existing = User.find_by(github_uid: @uid)
+      return claim_invite || bootstrap || org_member unless existing
+
+      existing if still_allowed?(existing)
+    end
 
     def still_allowed?(user)
       user.via_direct? || member_of_allowed_org?
@@ -26,7 +33,8 @@ module Users
 
     def claim_invite
       invite = User.pending.find_by_login(@login)
-      invite&.tap { it.update!(github_uid: @uid) }
+      invite.update!(github_uid: @uid) if invite
+      invite
     end
 
     def bootstrap

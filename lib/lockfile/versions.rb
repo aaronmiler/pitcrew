@@ -7,7 +7,7 @@ module Lockfile
     end
 
     def versions
-      @versions ||= @lockfile.specs.each_with_object({}) { |spec, map| map[spec.name] ||= spec.version.to_s }
+      @versions ||= @lockfile.specs.uniq(&:name).to_h { [it.name, it.version.to_s] }
     end
 
     # The repo's own Gemfile requirement for a direct dependency, e.g. "~> 0.8"; nil if none.

@@ -59,6 +59,26 @@ RSpec.describe Reports::Summary do
     expect(described_class.call(range: "30d", now:)[:totals]).to include(auto_fixed: 1, needs_attention: 0)
   end
 
+  describe "baseline" do
+    it "keeps a first-scan backlog out of detection-relative timings, but still counts the fix" do
+      finding = auto_fix(detected: now - 10.days, pr: now - 9.days, merged: now - 8.days)
+      finding.update!(baseline: true)
+      auto_fix(detected: now - 3.days, pr: now - 3.days + 1.hour, merged: now - 2.days)
+
+      report = described_class.call(range: "30d", now:)
+
+      expect(report[:totals]).to include(auto_fixed: 2, detected_to_merged: 1.day.to_i)
+      expect(report[:exposure][:detected_to_pr]).to include(count: 1)
+    end
+
+    it "leaves baseline advisories out of the first-source counts" do
+      create(:advisory, source_committed_at: now - 2.days, ghsa_reviewed_at: now - 9.days, baseline: true)
+      create(:advisory, source_committed_at: now - 1.day, ghsa_reviewed_at: now - 2.days)
+
+      expect(described_class.call(range: "30d", now:)[:first_source]).to include(count: 1, github_first: 1)
+    end
+  end
+
   describe "exposure" do
     it "times each stage from the latest detection before the merge" do
       finding = auto_fix(detected: now - 10.days, pr: now - 10.days + 2.hours, merged: now - 9.days)
@@ -84,14 +104,15 @@ RSpec.describe Reports::Summary do
     end
   end
 
-  it "reports GitHub's lag behind ruby-advisory-db, negative when GitHub was first" do
+  it "reports which database had each new advisory first" do
     create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: now - 7.days)
     create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: now - 11.days)
-    create(:advisory, source_committed_at: now - 10.days, ghsa_reviewed_at: nil)
+    create(:advisory, source_committed_at: nil, ghsa_reviewed_at: now - 5.days)
+    create(:advisory, source_committed_at: now - 1.day, ghsa_reviewed_at: now - 2.years)
 
-    head_start = described_class.call(range: "30d", now:)[:head_start]
+    first_source = described_class.call(range: "30d", now:)[:first_source]
 
-    expect(head_start).to eq(median: 1.day.to_i, count: 2, ahead: 1, behind: 1)
+    expect(first_source).to eq(count: 3, github_first: 2, rubysec_first: 1, github_only: 1, median_gap: 1.day.to_i)
   end
 
   it "buckets the last 12 weeks for sparklines, oldest first" do

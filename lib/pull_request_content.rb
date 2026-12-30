@@ -3,16 +3,18 @@
 #   companion:    [Lockfile::Change]   lockstep gems moved along, no advisories
 #   blocked:      [Fix::Blocked]       advisories needing a human (this run's and earlier ones)
 #   kept_current: [Fix::KeptGem]       kept-current gems; a note when short of latest
+#   released:     { gem => Time }      when each fixed version was released, where known
 # A PR that fixes no advisory, only bumps kept-current gems, uses the tooling title template.
 class PullRequestContent
   LIST_LIMIT = 3
 
-  def initialize(repository:, fixed:, companion:, blocked:, kept_current: [])
+  def initialize(repository:, fixed:, companion:, blocked:, kept_current: [], released: {})
     @repository = repository
     @fixed = fixed
     @companion = companion
     @blocked = blocked
     @kept_current = kept_current
+    @released = released
   end
 
   # Commit message for an update to an open PR: what this commit adds, since the PR title
@@ -50,10 +52,10 @@ class PullRequestContent
     lines = [intro, ""]
 
     if @fixed.any?
-      lines << "| Gem | From | To | Advisories |"
-      lines << "|---|---|---|---|"
+      lines << "| Gem | From | To | Released | Advisories |"
+      lines << "|---|---|---|---|---|"
       @fixed.each do |gem|
-        lines << "| `#{gem.name}` | #{gem.from} | #{gem.to} | #{gem.advisories.map { link(it) }.join(', ')} |"
+        lines << "| `#{gem.name}` | #{gem.from} | #{gem.to} | #{age(gem.name)} | #{gem.advisories.map { link(it) }.join(', ')} |"
       end
     end
 
@@ -117,6 +119,14 @@ class PullRequestContent
     lines << "" if bumped.any? && short.any?
     short.each { lines << "- `#{it.name}` #{it.to} is short of the latest, #{it.latest}. #{it.note}" }
     lines
+  end
+
+  def age(name)
+    released_at = @released[name]
+    return "unknown" unless released_at
+
+    days = ((Time.current - released_at) / 1.day).floor
+    days.zero? ? "today" : "#{days} #{'day'.pluralize(days)} ago"
   end
 
   def link(advisory)

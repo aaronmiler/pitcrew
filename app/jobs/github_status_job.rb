@@ -17,9 +17,14 @@ class GithubStatusJob < ApplicationJob
     open = ServiceIncident.open.find_by(source: SOURCE, component: component.name)
     if component.operational?
       open&.update!(resolved_at: Time.current)
+    elsif open
+      open.update!(attributes(component))
     else
-      attributes = { status: component.status, incident_name: component.incident_name, incident_url: component.incident_url }
-      open ? open.update!(attributes) : ServiceIncident.create!(source: SOURCE, component: component.name, started_at: Time.current, **attributes)
+      ServiceIncident.create!(source: SOURCE, component: component.name, started_at: Time.current, **attributes(component))
     end
+  end
+
+  def attributes(component)
+    { status: component.status, incident_name: component.incident_name, incident_url: component.incident_url }
   end
 end

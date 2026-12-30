@@ -14,10 +14,6 @@ class GemSourceCredential < ApplicationRecord
     "BUNDLE_#{host.upcase.gsub('-', '___').gsub('.', '__')}"
   end
 
-  def to_env
-    { env_key => secret }
-  end
-
   def inspect
     "#<GemSourceCredential id: #{id.inspect}, host: #{host.inspect}, secret: [FILTERED]>"
   end

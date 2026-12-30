@@ -18,6 +18,8 @@ class Setting < ApplicationRecord
   validates :manual_fix_minutes_low, numericality: { only_integer: true, greater_than: 0 }
   validates :manual_fix_minutes_high, numericality: { only_integer: true, greater_than_or_equal_to: :manual_fix_minutes_low }
 
+  validates :cooldown_days, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 90 }
+
   def self.current
     first_or_create!
   end

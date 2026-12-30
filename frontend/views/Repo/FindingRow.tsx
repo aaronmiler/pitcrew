@@ -30,6 +30,9 @@ const FindingRow = ({ finding }: IFindingRow) => (
         {finding.pullRequestNumber && <span className="text-muted">#{finding.pullRequestNumber}</span>}
       </div>
       {finding.reason && <div className="text-muted">{finding.reason}</div>}
+      {finding.status === "open" && finding.heldUntil && new Date(finding.heldUntil) > new Date() && (
+        <div className="text-muted">Held for cooldown. PR on {new Date(finding.heldUntil).toLocaleDateString()}.</div>
+      )}
       <div className="text-xs text-muted">detected {timeAgo(finding.detectedAt)}</div>
     </td>
   </tr>

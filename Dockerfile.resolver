@@ -16,6 +16,15 @@ RUN go vet ./... && go test ./... && CGO_ENABLED=0 go build -trimpath -ldflags="
 
 FROM ${BASE}
 
+# A Bundler with cooldown, in its own directory so ordinary resolves never see it: the
+# resolver adds it to GEM_PATH only for a request that asks for a BUNDLE_VERSION.
+# Keep in step with Fix::Resolve::COOLDOWN_BUNDLER. Needs Ruby 3.2+; older images go
+# without, and their low/medium GitHub-only findings stay held.
+ARG COOLDOWN_BUNDLER=4.1.4
+RUN if ruby -e 'exit(Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.2"))'; then \
+      gem install bundler -v "$COOLDOWN_BUNDLER" --no-document --install-dir /opt/cooldown-bundler; \
+    fi
+
 # git: Gemfiles may use git:/github: sources
 RUN apt-get update -qq && \
     apt-get install --no-install-recommends -y git && \

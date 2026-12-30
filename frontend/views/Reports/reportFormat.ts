@@ -13,7 +13,7 @@ export const weekLabel = (week: ReportWeek) =>
 
 // Plain text for pasting into Slack or an email.
 export const summaryText = (report: Report) => {
-  const { totals, exposure, headStart } = report
+  const { totals, exposure, firstSource } = report
   const period = report.range === "all" ? "All time" : `Last ${RANGES[report.range]}`
   const lines = [
     `Pitcrew, ${period.toLowerCase()}: ${pluralize(totals.closed, "CVE")} closed across ${pluralize(report.repos.filter((repo) => repo.closed > 0).length, "repo")}, ${pluralize(totals.prsMerged, "PR")} merged (${pluralize(report.reposCovered, "repo")} enabled).`,
@@ -27,11 +27,9 @@ export const summaryText = (report: Report) => {
       `Median time from an advisory's publication to its merged fix: ${duration(exposure.publishedToMerged.median)}.`
     )
   }
-  if (headStart.median !== null) {
+  if (firstSource.count > 0) {
     lines.push(
-      headStart.median >= 0
-        ? `GitHub reviewed advisories a median ${duration(headStart.median)} after ruby-advisory-db had them (Dependabot waits for GitHub).`
-        : `GitHub reviewed advisories a median ${duration(-headStart.median)} before ruby-advisory-db had them.`
+      `${pluralize(firstSource.count, "new advisory", "new advisories")}: GitHub had ${firstSource.githubFirst} first, ruby-advisory-db ${firstSource.rubysecFirst}. Pitcrew watches both.`
     )
   }
   lines.push(`Estimated time saved: ${hours(totals.minutesSaved)}.`)

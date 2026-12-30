@@ -45,12 +45,15 @@ module Resolver
 
       responses = HTTPX.with(timeout: { request_timeout: HEALTH_TIMEOUT }).get(*endpoints.values.map { "#{it}/health" })
       responses = [responses] if endpoints.one?
-      endpoints.keys.zip(responses).to_h do |minor, response|
-        ruby = JSON.parse(response.body.to_s).dig("runtimes", "ruby") if !response.is_a?(HTTPX::ErrorResponse) && response.status == 200
-        [minor, ruby]
-      rescue JSON::ParserError
-        [minor, nil]
-      end.compact
+      endpoints.keys.zip(responses).to_h { |minor, response| [minor, reported_ruby(response)] }.compact
+    end
+
+    def reported_ruby(response)
+      return if response.is_a?(HTTPX::ErrorResponse) || response.status != 200
+
+      JSON.parse(response.body.to_s).dig("runtimes", "ruby")
+    rescue JSON::ParserError
+      nil
     end
 
     def repo_list(repos)
